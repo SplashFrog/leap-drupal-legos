@@ -2,12 +2,6 @@
 
 /**
  * @file
- */
-
-declare(strict_types=1);
-
-/**
- * @file
  * Hook implementations for the LEAP Lego - Video Carousel module.
  *
  * This module acts as the bridge between Drupal's backend data structures
@@ -16,6 +10,13 @@ declare(strict_types=1);
  * extracts and renders referenced Media entities (Videos) directly.
  */
 
+declare(strict_types=1);
+
+use Drupal\Core\Render\Markup;
+use Drupal\leap_lego_video_carousel\VideoMetadata;
+use Drupal\media\MediaInterface;
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
@@ -33,7 +34,7 @@ function leap_lego_video_carousel_help(string $route_name, RouteMatchInterface $
     $output .= '<p>' . t('This module provides the SDC component and bridging logic for the Video Carousel Lego. To fully configure the block types and fields, you must apply the associated recipe.') . '</p>';
     $output .= '<h3>' . t('Installation Instructions') . '</h3>';
     $output .= '<p>' . t('To install the pre-configured Video Carousel block type, you must run the following Drush command from your project root:') . '</p>';
-    $output .= '<pre><code>' . $command . '</code></pre>';
+    $output .= '<pre><code>' . Html::escape($command) . '</code></pre>';
     return $output;
   }
   return '';
@@ -56,10 +57,22 @@ function leap_lego_video_carousel_theme(array $existing, string $type, string $t
       'variables' => ['display' => NULL, 'spoken' => NULL, 'iso' => NULL],
       'template' => 'leap-video-duration',
     ],
-    'media__remote_video__carousel' => ['base hook' => 'media', 'template' => 'media--remote-video--carousel'],
-    'media__remote_video__carousel_detailed' => ['base hook' => 'media', 'template' => 'media--remote-video--carousel-detailed'],
-    'media__video__carousel' => ['base hook' => 'media', 'template' => 'media--video--carousel'],
-    'media__video__carousel_detailed' => ['base hook' => 'media', 'template' => 'media--video--carousel-detailed'],
+    'media__remote_video__carousel' => [
+      'base hook' => 'media',
+      'template' => 'media--remote-video--carousel',
+    ],
+    'media__remote_video__carousel_detailed' => [
+      'base hook' => 'media',
+      'template' => 'media--remote-video--carousel-detailed',
+    ],
+    'media__video__carousel' => [
+      'base hook' => 'media',
+      'template' => 'media--video--carousel',
+    ],
+    'media__video__carousel_detailed' => [
+      'base hook' => 'media',
+      'template' => 'media--video--carousel-detailed',
+    ],
   ];
 }
 
@@ -74,11 +87,11 @@ function leap_lego_video_carousel_preprocess_media(array &$variables): void {
     return;
   }
   $media = $variables['media'] ?? NULL;
-  if (!$media instanceof \Drupal\media\MediaInterface) {
+  if (!$media instanceof MediaInterface) {
     return;
   }
-  $variables['video_title'] = \Drupal\leap_lego_video_carousel\VideoMetadata::title($media);
-  $variables['video_provider'] = \Drupal\leap_lego_video_carousel\VideoMetadata::providerName($media);
+  $variables['video_title'] = VideoMetadata::title($media);
+  $variables['video_provider'] = VideoMetadata::providerName($media);
 }
 
 /**
@@ -104,18 +117,18 @@ function leap_lego_video_carousel_preprocess_glightbox_media_file_video_formatte
  */
 function _leap_lego_video_carousel_name_poster_link(array &$variables): void {
   $media = $variables['entity'] ?? NULL;
-  if (!$media instanceof \Drupal\media\MediaInterface) {
+  if (!$media instanceof MediaInterface) {
     return;
   }
-  $title = \Drupal\leap_lego_video_carousel\VideoMetadata::title($media);
+  $title = VideoMetadata::title($media);
   if ($title === '') {
     return;
   }
   unset($variables['attributes']['title'], $variables['attributes']['data-glightbox']);
-  $attributes = \Drupal\leap_lego_video_carousel\VideoMetadata::linkAttributes(
+  $attributes = VideoMetadata::linkAttributes(
     $title,
-    \Drupal\leap_lego_video_carousel\VideoMetadata::summary($media),
-    \Drupal\leap_lego_video_carousel\VideoMetadata::duration($media),
+    VideoMetadata::summary($media),
+    VideoMetadata::duration($media),
   );
   foreach ($attributes as $name => $value) {
     $variables['attributes'][$name] = $value;
@@ -151,31 +164,38 @@ function leap_lego_video_carousel_preprocess_block(array &$variables): void {
 
   /** @var \Drupal\block_content\Entity\BlockContent $block */
   $block = $content['#block_content'];
-	if ($block->bundle() === 'video_carousel') {
-		// Generate a unique base ID for the Bootstrap carousel controls.
-		$variables['carousel_id'] = 'carousel-' . $block->id();
+  if ($block->bundle() === 'video_carousel') {
+    // Generate a unique base ID for the Bootstrap carousel controls.
+    $variables['carousel_id'] = 'carousel-' . $block->id();
 
-		$items = [];
-		// Verify the block has the expected entity reference field.
-		if ($block->hasField('field_videos')) {
-			$view_builder = \Drupal::entityTypeManager()->getViewBuilder('media');
+    $items = [];
+    // Verify the block has the expected entity reference field.
+    if ($block->hasField('field_videos')) {
+      $view_builder = \Drupal::entityTypeManager()->getViewBuilder('media');
 
-			// Loop directly over the media entities attached to the block.
-			// Unlike the Image Carousel, videos are usually just the player,
-			// so we skip the Paragraph wrapper and render the media directly.
-			$media_view_mode = leap_lego_video_carousel_media_view_mode((string) ($content['#view_mode'] ?? ''));
-			foreach ($block->get('field_videos')->referencedEntities() as $media_entity) {
-				$build = $view_builder->view($media_entity, $media_view_mode);
-				$html = (string) \Drupal::service('renderer')->render($build);
-				$items[] = [
-					'media' => \Drupal\Core\Render\Markup::create(
-						\Drupal\leap_lego_video_carousel\VideoMetadata::scopeGallery($html, $variables['carousel_id'])
-					),
-				];
-			}
-		}
+      // Loop directly over the media entities attached to the block.
+      // Unlike the Image Carousel, videos are usually just the player,
+      // so we skip the Paragraph wrapper and render the media directly.
+      $media_view_mode = leap_lego_video_carousel_media_view_mode((string) ($content['#view_mode'] ?? ''));
+      foreach ($block->get('field_videos')->referencedEntities() as $media_entity) {
+        // Render only media the viewer may see, and vary the result by the
+        // access check so a cached carousel is not shared across viewers.
+        $access = $media_entity->access('view', NULL, TRUE);
+        $build = $access->isAllowed() ? $view_builder->view($media_entity, $media_view_mode) : [];
+        CacheableMetadata::createFromObject($access)->applyTo($build);
+        $html = (string) \Drupal::service('renderer')->render($build);
+        if ($html === '') {
+          continue;
+        }
+        $items[] = [
+          'media' => Markup::create(
+         VideoMetadata::scopeGallery($html, $variables['carousel_id'])
+          ),
+        ];
+      }
+    }
 
-		// Inject the mapped array into the variables array for Twig.
-		$variables['carousel_items'] = $items;
-	}
+    // Inject the mapped array into the variables array for Twig.
+    $variables['carousel_items'] = $items;
+  }
 }

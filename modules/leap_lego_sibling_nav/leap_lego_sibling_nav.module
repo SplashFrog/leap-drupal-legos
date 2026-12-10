@@ -2,21 +2,19 @@
 
 /**
  * @file
+ * Hook implementations for the LEAP Lego - Sibling Nav module.
+ *
+ * This module acts as the bridge between Drupal's backend data structures
+ * and the frontend Single Directory Component (SDC) templates for the
+ * Sibling/Smart Navigation Lego. It handles preprocessing, theme hook
+ * suggestions, and crucially, view argument injections to dynamically build
+ * sub-navigation trees based on the
+ * current active trail.
  */
 
 declare(strict_types=1);
 
-/**
- * @file
- * Hook implementations for the LEAP Lego - Sibling Nav module.
- *
- * This module acts as the bridge between Drupal's backend data structures
- * and the frontend Single Directory Component (SDC) templates for the Sibling/Smart
- * Navigation Lego. It handles preprocessing, theme hook suggestions, and crucially,
- * view argument injections to dynamically build sub-navigation trees based on the
- * current active trail.
- */
-
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\node\NodeInterface;
 use Drupal\views\ViewExecutable;
@@ -36,7 +34,7 @@ function leap_lego_sibling_nav_help(string $route_name, RouteMatchInterface $rou
     $output .= '<p>' . t('This module provides the SDC component and bridging logic for the Sibling / Smart Navigation Lego. To fully configure the block types and fields, you must apply the associated recipe.') . '</p>';
     $output .= '<h3>' . t('Installation Instructions') . '</h3>';
     $output .= '<p>' . t('To install the pre-configured Sibling / Smart Navigation block type, you must run the following Drush command from your project root:') . '</p>';
-    $output .= '<pre><code>' . $command . '</code></pre>';
+    $output .= '<pre><code>' . Html::escape($command) . '</code></pre>';
     return $output;
   }
   return '';
@@ -75,18 +73,18 @@ function leap_lego_sibling_nav_preprocess_block(array &$variables): void {
 
   /** @var \Drupal\block_content\Entity\BlockContent $block */
   $block = $content['#block_content'];
-	if ($block->bundle() === 'sibling_nav') {
-		$nav_content = '';
-		// Check if the block has the embedded view field.
-		if ($block->hasField('field_sibling_nav') && !$block->get('field_sibling_nav')->isEmpty()) {
-			$view_builder = \Drupal::entityTypeManager()->getViewBuilder('block_content');
-			$field_render = $view_builder->viewField($block->get('field_sibling_nav'), 'default');
-			$nav_content = \Drupal::service('renderer')->render($field_render) ?? '';
-		}
+  if ($block->bundle() === 'sibling_nav') {
+    $nav_content = '';
+    // Check if the block has the embedded view field.
+    if ($block->hasField('field_sibling_nav') && !$block->get('field_sibling_nav')->isEmpty()) {
+      $view_builder = \Drupal::entityTypeManager()->getViewBuilder('block_content');
+      $field_render = $view_builder->viewField($block->get('field_sibling_nav'), 'default');
+      $nav_content = \Drupal::service('renderer')->render($field_render) ?? '';
+    }
 
-		// Inject the rendered view HTML into the variables array for Twig.
-		$variables['nav_content'] = $nav_content;
-	}
+    // Inject the rendered view HTML into the variables array for Twig.
+    $variables['nav_content'] = $nav_content;
+  }
 }
 
 /**
@@ -96,8 +94,8 @@ function leap_lego_sibling_nav_preprocess_block(array &$variables): void {
  *
  * Logic Branches:
  * 1. Auto Navigation (`lego_auto_nav`): Inspects the current page's URL to find
- *    the active Node, checks its `field_parent_content`, and uses that target ID
- *    to find siblings.
+ *    the active Node, checks its `field_parent_content`, and uses that target
+ *    ID to find siblings.
  * 2. Manual Navigation (`lego_sibling_nav`): Relies on a statically configured
  *    argument passed directly from the block placement.
  */
@@ -136,7 +134,7 @@ function leap_lego_sibling_nav_views_pre_view(ViewExecutable $view, string $disp
   }
 
   // Injection: Pass the valid ID to the View's contextual filter.
-  // If validation failed, pass '0' to safely force the View to return empty results.
+  // If validation failed, pass '0' so the View returns no results.
   $args[0] = $isPublished ? (string) $parentId : '0';
 }
 
@@ -159,7 +157,8 @@ function _leap_lego_sibling_nav_parent_page_published(NodeInterface $parentNode)
   }
 
   // If using content moderation, ensure it is not explicitly archived.
-  // Some systems leave the core status as published while the moderation state is archived.
+  // Some systems leave the core status as published while the moderation
+  // state is archived.
   if ($parentNode->hasField('moderation_state') && !$parentNode->get('moderation_state')->isEmpty()) {
     return $parentNode->get('moderation_state')->value !== 'archived';
   }

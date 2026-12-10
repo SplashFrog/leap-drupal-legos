@@ -2,12 +2,6 @@
 
 /**
  * @file
- */
-
-declare(strict_types=1);
-
-/**
- * @file
  * Hook implementations for the LEAP Lego - Simple Nav module.
  *
  * This module acts as the bridge between Drupal's backend data structures
@@ -17,6 +11,9 @@ declare(strict_types=1);
  * for Twig consumption.
  */
 
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
@@ -34,7 +31,7 @@ function leap_lego_simple_nav_help(string $route_name, RouteMatchInterface $rout
     $output .= '<p>' . t('This module provides the SDC component and bridging logic for the Simple Navigation Lego. To fully configure the block types and fields, you must apply the associated recipe.') . '</p>';
     $output .= '<h3>' . t('Installation Instructions') . '</h3>';
     $output .= '<p>' . t('To install the pre-configured Simple Navigation block type, you must run the following Drush command from your project root:') . '</p>';
-    $output .= '<pre><code>' . $command . '</code></pre>';
+    $output .= '<pre><code>' . Html::escape($command) . '</code></pre>';
     return $output;
   }
   return '';
@@ -76,21 +73,21 @@ function leap_lego_simple_nav_preprocess_block(array &$variables): void {
   /** @var \Drupal\block_content\Entity\BlockContent $block */
   $block = $content['#block_content'];
 
-	if ($block->bundle() === 'simple_nav') {
-		$items = [];
-		// Verify the block has the expected multi-value link field.
-		if ($block->hasField('field_simple_nav_links')) {
-			foreach ($block->get('field_simple_nav_links') as $link_item) {
-				if (!$link_item->isEmpty()) {
-					$items[] = [
-						'url' => $link_item->getUrl()->toString() ?? '',
-						'title' => $link_item->title ?? '',
-					];
-				}
-			}
-		}
+  if ($block->bundle() === 'simple_nav') {
+    $items = [];
+    // Verify the block has the expected multi-value link field.
+    if ($block->hasField('field_simple_nav_links')) {
+      foreach ($block->get('field_simple_nav_links') as $link_item) {
+        if (!$link_item->isEmpty()) {
+          $items[] = [
+            'url' => $link_item->getUrl()->toString() ?? '',
+            'title' => $link_item->title ?? '',
+          ];
+        }
+      }
+    }
 
-		// Inject the mapped array into the variables array for Twig.
-		$variables['nav_items'] = $items;
-	}
+    // Inject the mapped array into the variables array for Twig.
+    $variables['nav_items'] = $items;
+  }
 }

@@ -25,6 +25,9 @@ use Drupal\leap_lego_video_carousel\Duration;
 )]
 class VideoDurationItem extends FieldItemBase {
 
+  /**
+   * {@inheritdoc}
+   */
   public static function propertyDefinitions(FieldStorageDefinitionInterface $field_definition): array {
     $properties['value'] = DataDefinition::create('string')
       ->setLabel(new TranslatableMarkup('Duration'))
@@ -33,14 +36,23 @@ class VideoDurationItem extends FieldItemBase {
     return $properties;
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public static function schema(FieldStorageDefinitionInterface $field_definition): array {
     return ['columns' => ['value' => ['type' => 'varchar', 'length' => 11]]];
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function isEmpty(): bool {
     return trim((string) $this->get('value')->getValue()) === '';
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function preSave(): void {
     $duration = Duration::fromString((string) $this->get('value')->getValue());
     if ($duration !== NULL) {
@@ -48,6 +60,9 @@ class VideoDurationItem extends FieldItemBase {
     }
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public static function generateSampleValue(FieldDefinitionInterface $field_definition): array {
     return ['value' => '3:05'];
   }

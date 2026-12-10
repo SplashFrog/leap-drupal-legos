@@ -2,20 +2,17 @@
 
 /**
  * @file
+ * Installation and update functions for the LEAP Lego - Tabs module.
  */
 
 declare(strict_types=1);
 
 /**
- * @file
- * Installation and update functions for the LEAP Lego - Tabs module.
- */
-
-/**
  * Implements hook_install().
  *
  * Provides a post-installation messenger alert with the required Drush recipe
- * command to attach the necessary paragraph fields and block type configuration.
+ * command to attach the necessary paragraph fields and block type
+ * configuration.
  * Because LEAP Legos use pure configuration recipes rather than config/install
  * directories, this manual prompt is essential for the site builder workflow.
  */

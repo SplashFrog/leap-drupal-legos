@@ -20,10 +20,16 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 )]
 class VideoDurationTextfieldWidget extends StringTextfieldWidget {
 
+  /**
+   * {@inheritdoc}
+   */
   public static function defaultSettings(): array {
     return ['size' => 8, 'placeholder' => '33:52'] + parent::defaultSettings();
   }
 
+  /**
+   * {@inheritdoc}
+   */
   public function formElement(FieldItemListInterface $items, $delta, array $element, array &$form, FormStateInterface $form_state): array {
     $element = parent::formElement($items, $delta, $element, $form, $form_state);
     $element['value']['#maxlength'] = 11;

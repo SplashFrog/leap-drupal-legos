@@ -1,7 +1,7 @@
 name: 'Splash Frog Legos - Image Carousel'
 core_version_requirement: ^11.3
 type: module
-version: '2.0.0'
+version: '2.1.0'
 description: 'Provides the Single Directory Component (SDC) and bridging logic for the Image Carousel Lego. Apply the associated recipe to install the block configuration.'
 package: 'Splash Frog'
 dependencies:

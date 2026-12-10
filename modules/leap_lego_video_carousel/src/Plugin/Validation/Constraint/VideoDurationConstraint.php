@@ -18,6 +18,9 @@ use Symfony\Component\Validator\Constraint as SymfonyConstraint;
 )]
 class VideoDurationConstraint extends SymfonyConstraint {
 
+  /**
+   * The message shown when the duration cannot be parsed.
+   */
   public string $message = 'Enter the duration as a player shows it, for example 33:52, or 1:03:05 for a video over an hour.';
 
 }
