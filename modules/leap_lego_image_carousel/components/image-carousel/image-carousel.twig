@@ -11,7 +11,7 @@
     {# Indicators #}
     <div class="carousel-indicators">
       {% for item in items %}
-        <button type="button" data-bs-target="#{{ id }}" data-bs-slide-to="{{ loop.index0 }}" class="{{ loop.first ? 'active' : '' }}" aria-current="{{ loop.first ? 'true' : 'false' }}" aria-label="Slide {{ loop.index }}"></button>
+        <button type="button" data-bs-target="#{{ id }}" data-bs-slide-to="{{ loop.index0 }}" class="{{ loop.first ? 'active' : '' }}" aria-current="{{ loop.first ? 'true' : 'false' }}" aria-label="{{ 'Slide @number'|t({'@number': loop.index}) }}"></button>
       {% endfor %}
     </div>
 
@@ -28,7 +28,7 @@
               {% endif %}
               {% if item.link_url %}
                 <a href="{{ item.link_url }}" class="btn btn-primary mt-2">
-                  {{ item.link_title|default('Learn More') }}
+                  {{ item.link_title|default('Learn More'|t) }}
                 </a>
               {% endif %}
             </div>
@@ -40,11 +40,11 @@
     {# Controls #}
     <button class="carousel-control-prev" type="button" data-bs-target="#{{ id }}" data-bs-slide="prev">
       <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">Previous</span>
+      <span class="visually-hidden">{{ 'Previous'|t }}</span>
     </button>
     <button class="carousel-control-next" type="button" data-bs-target="#{{ id }}" data-bs-slide="next">
       <span class="carousel-control-next-icon" aria-hidden="true"></span>
-      <span class="visually-hidden">Next</span>
+      <span class="visually-hidden">{{ 'Next'|t }}</span>
     </button>
   </div>
 </div>

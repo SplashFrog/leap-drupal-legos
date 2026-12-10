@@ -1,0 +1,49 @@
+# Builds a throwaway Drupal 11 site, installs this package from the checkout,
+# and runs coding standards, static analysis and tests against it.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      SIMPLETEST_DB: sqlite://localhost/${{ github.workspace }}/test.sqlite
+      SIMPLETEST_BASE_URL: http://localhost
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: leap-legos
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: gd, pdo_sqlite, sqlite3
+          coverage: none
+          tools: composer:v2
+
+      - name: Build a Drupal site with this package
+        run: |
+          composer create-project drupal/recommended-project:^11.3 site --no-interaction --no-install
+          cd site
+          composer config --no-plugins allow-plugins.phpstan/extension-installer true
+          composer config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer config --no-plugins allow-plugins.tbachert/spi true
+          composer config repositories.leap-legos '{"type": "path", "url": "../leap-legos", "options": {"symlink": false}}'
+          composer require --no-interaction --with-all-dependencies \
+            'splashfrog/leap-legos:*@dev' 'drupal/viewfield:^3.0@beta' \
+            'drupal/core-dev:^11.3' drupal/coder mglaman/phpstan-drupal phpstan/phpstan-deprecation-rules
+
+      - name: Coding standards
+        working-directory: site
+        run: vendor/bin/phpcs --standard=web/modules/contrib/leap-legos/phpcs.xml.dist
+
+      - name: Static analysis
+        working-directory: site
+        run: vendor/bin/phpstan analyse -c web/modules/contrib/leap-legos/phpstan.neon.dist --no-progress --memory-limit=1G
+
+      - name: Tests
+        working-directory: site
+        run: vendor/bin/phpunit -c web/core/phpunit.xml.dist --testdox web/modules/contrib/leap-legos/modules

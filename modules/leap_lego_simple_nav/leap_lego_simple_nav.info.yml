@@ -1,10 +1,10 @@
 name: 'Splash Frog Legos - Simple Navigation'
 core_version_requirement: ^11.3
 type: module
-version: '2.0.0'
+version: '2.1.0'
 description: 'Provides the Single Directory Component (SDC) and bridging logic for the Simple Navigation Lego. For complex, nested menus, use the Drupal core Menu system. Apply the associated recipe to install the block configuration.'
 package: 'Splash Frog'
 dependencies:
   - drupal:block_content
   - drupal:link
-  - drupal:linkit
+  - linkit:linkit

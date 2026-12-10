@@ -2,14 +2,10 @@
 
 /**
  * @file
+ * Installation and update functions for the LEAP Lego - Simple Nav module.
  */
 
 declare(strict_types=1);
-
-/**
- * @file
- * Installation and update functions for the LEAP Lego - Simple Nav module.
- */
 
 /**
  * Implements hook_install().

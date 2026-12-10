@@ -2,12 +2,6 @@
 
 /**
  * @file
- */
-
-declare(strict_types=1);
-
-/**
- * @file
  * Hook implementations for the LEAP Lego - Cards module.
  *
  * This module acts as the bridge between Drupal's backend data structures
@@ -16,6 +10,9 @@ declare(strict_types=1);
  * complex field logic (like full-card link wrapping) to Twig variables.
  */
 
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
 use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
@@ -33,7 +30,7 @@ function leap_lego_cards_help(string $route_name, RouteMatchInterface $route_mat
     $output .= '<p>' . t('This module provides the SDC component and bridging logic for the Cards Lego. To fully configure the block types and fields, you must apply the associated recipe.') . '</p>';
     $output .= '<h3>' . t('Installation Instructions') . '</h3>';
     $output .= '<p>' . t('To install the pre-configured Cards block type, you must run the following Drush command from your project root:') . '</p>';
-    $output .= '<pre><code>' . $command . '</code></pre>';
+    $output .= '<pre><code>' . Html::escape($command) . '</code></pre>';
     return $output;
   }
   return '';
@@ -73,25 +70,25 @@ function leap_lego_cards_preprocess_block(array &$variables): void {
 
   /** @var \Drupal\block_content\Entity\BlockContent $block */
   $block = $content['#block_content'];
-	if ($block->bundle() === 'cards') {
-		// Initialize default variable states for the Twig template.
-		$variables['card_link_url'] = '';
-		$variables['card_link_title'] = '';
-		$variables['card_link_wrap'] = FALSE;
+  if ($block->bundle() === 'cards') {
+    // Initialize default variable states for the Twig template.
+    $variables['card_link_url'] = '';
+    $variables['card_link_title'] = '';
+    $variables['card_link_wrap'] = FALSE;
 
-		// Process the Link Field.
-		// Extract the generated absolute URL string and the link title.
-		if ($block->hasField('field_link') && !$block->get('field_link')->isEmpty()) {
-			$link_item = $block->get('field_link')->first();
-			$variables['card_link_url'] = $link_item->getUrl()->toString() ?? '';
-			$variables['card_link_title'] = $link_item->title ?? '';
-		}
+    // Process the Link Field.
+    // Extract the generated absolute URL string and the link title.
+    if ($block->hasField('field_link') && !$block->get('field_link')->isEmpty()) {
+      $link_item = $block->get('field_link')->first();
+      $variables['card_link_url'] = $link_item->getUrl()->toString() ?? '';
+      $variables['card_link_title'] = $link_item->title ?? '';
+    }
 
-		// Process the Link Wrap Toggle.
-		// This boolean determines if the SDC should wrap the entire card DOM
-		// inside an anchor tag, or just render a standalone button.
-		if ($block->hasField('field_card_link_wrap')) {
-			$variables['card_link_wrap'] = (bool) $block->get('field_card_link_wrap')->value;
-		}
-	}
+    // Process the Link Wrap Toggle.
+    // This boolean determines if the SDC should wrap the entire card DOM
+    // inside an anchor tag, or just render a standalone button.
+    if ($block->hasField('field_card_link_wrap')) {
+      $variables['card_link_wrap'] = (bool) $block->get('field_card_link_wrap')->value;
+    }
+  }
 }

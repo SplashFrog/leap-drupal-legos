@@ -2,12 +2,6 @@
 
 /**
  * @file
- */
-
-declare(strict_types=1);
-
-/**
- * @file
  * Hook implementations for the LEAP Lego - Tabs module.
  *
  * This module acts as the bridge between Drupal's backend data structures
@@ -16,6 +10,10 @@ declare(strict_types=1);
  * and mapping complex nested paragraph data into clean variables for Twig.
  */
 
+declare(strict_types=1);
+
+use Drupal\Component\Utility\Html;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Routing\RouteMatchInterface;
 
 /**
@@ -33,7 +31,7 @@ function leap_lego_tabs_help(string $route_name, RouteMatchInterface $route_matc
     $output .= '<p>' . t('This module provides the SDC component and bridging logic for the Tabs Lego. To fully configure the block types and fields, you must apply the associated recipe.') . '</p>';
     $output .= '<h3>' . t('Installation Instructions') . '</h3>';
     $output .= '<p>' . t('To install the pre-configured Tabs block type, you must run the following Drush command from your project root:') . '</p>';
-    $output .= '<pre><code>' . $command . '</code></pre>';
+    $output .= '<pre><code>' . Html::escape($command) . '</code></pre>';
     return $output;
   }
   return '';
@@ -96,27 +94,43 @@ function leap_lego_tabs_preprocess_block(array &$variables): void {
 
   /** @var \Drupal\block_content\Entity\BlockContent $block */
   $block = $content['#block_content'];
-	if ($block->bundle() === 'tabs') {
-		// Generate a unique base ID for the entire tab group.
-		$variables['tabs_id'] = 'tabs-' . $block->id();
+  if ($block->bundle() === 'tabs') {
+    // Generate a unique base ID for the entire tab group.
+    $variables['tabs_id'] = 'tabs-' . $block->id();
 
-		$items = [];
-		// Verify the block has the expected entity reference field.
-		if ($block->hasField('field_tabs')) {
-			// Loop through each attached paragraph to build the data array.
-			foreach ($block->get('field_tabs')->referencedEntities() as $paragraph) {
-				/** @var \Drupal\paragraphs\Entity\Paragraph $paragraph */
-				$items[] = [
-					// Combine the parent ID and paragraph ID to guarantee HTML DOM uniqueness.
-					'id' => $variables['tabs_id'] . '-' . $paragraph->id(),
-					'title' => $paragraph->get('field_title')->getString() ?? '',
-					// Sanitize the WYSIWYG body content before passing it to the SDC.
-					'content' => check_markup((string) $paragraph->get('field_body')->value, $paragraph->get('field_body')->format),
-				];
-			}
-		}
+    $items = [];
+    // Verify the block has the expected entity reference field.
+    if ($block->hasField('field_tabs')) {
+      // Loop through each attached paragraph to build the data array.
+      foreach ($block->get('field_tabs')->referencedEntities() as $paragraph) {
+        /** @var \Drupal\paragraphs\Entity\Paragraph $paragraph */
+        // Skip items the viewer may not see, such as unpublished ones. The
+        // access result's cache metadata still bubbles, so the block varies
+        // with it.
+        $access = $paragraph->access('view', NULL, TRUE);
+        $access_build = [];
+        CacheableMetadata::createFromObject($access)->applyTo($access_build);
+        \Drupal::service('renderer')->render($access_build);
+        if (!$access->isAllowed()) {
+          continue;
+        }
+        $body_build = [
+          '#type' => 'processed_text',
+          '#text' => (string) $paragraph->get('field_body')->value,
+          '#format' => $paragraph->get('field_body')->format,
+        ];
+        $items[] = [
+          // Combine the parent and paragraph IDs so DOM IDs stay unique.
+          'id' => $variables['tabs_id'] . '-' . $paragraph->id(),
+          'title' => $paragraph->get('field_title')->getString() ?? '',
+        // Filter the rich text through its text format. Rendering here also
+        // bubbles the format's cache metadata to the block.
+          'content' => \Drupal::service('renderer')->render($body_build),
+        ];
+      }
+    }
 
-		// Inject the mapped array into the variables array for Twig.
-		$variables['tabs_items'] = $items;
-	}
+    // Inject the mapped array into the variables array for Twig.
+    $variables['tabs_items'] = $items;
+  }
 }

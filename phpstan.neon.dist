@@ -1,0 +1,6 @@
+# phpstan-drupal and the deprecation rules load through phpstan/extension-installer.
+# Run from the Drupal project root so phpstan-drupal can find Drupal.
+parameters:
+  level: 1
+  paths:
+    - modules

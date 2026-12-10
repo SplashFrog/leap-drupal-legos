@@ -13,6 +13,9 @@ use Symfony\Component\Validator\ConstraintValidator;
  */
 class VideoDurationConstraintValidator extends ConstraintValidator {
 
+  /**
+   * {@inheritdoc}
+   */
   public function validate(mixed $value, Constraint $constraint): void {
     if ($value === NULL || trim((string) $value) === '') {
       return;

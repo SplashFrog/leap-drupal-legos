@@ -35,21 +35,30 @@ final class VideoMetadata {
     return $provider !== '' ? $provider : trim((string) $media->label());
   }
 
+  /**
+   * Returns the editor-entered summary, or an empty string.
+   */
   public static function summary(MediaInterface $media): string {
     return self::fieldString($media, 'field_video_summary');
   }
 
+  /**
+   * Returns the editor-entered duration, or NULL when unset or invalid.
+   */
   public static function duration(MediaInterface $media): ?Duration {
     $value = self::fieldString($media, 'field_video_duration');
     return $value === '' ? NULL : Duration::fromString($value);
   }
 
+  /**
+   * Returns the oEmbed provider name, or an empty string.
+   */
   public static function providerName(MediaInterface $media): string {
     return trim((string) self::resource($media)?->getProvider()?->getName());
   }
 
   /**
-   * Builds the accessible name and lightbox caption attributes for a video link.
+   * Builds the accessible name and lightbox caption attributes for a video.
    *
    * GLightbox writes data-title and data-description into the lightbox with
    * innerHTML, and the title comes from a third-party provider, so both are
@@ -122,6 +131,9 @@ final class VideoMetadata {
     return self::$resources[$key] = $resource;
   }
 
+  /**
+   * Returns a field's trimmed string value, or an empty string.
+   */
   private static function fieldString(MediaInterface $media, string $field): string {
     if (!$media->hasField($field)) {
       return '';
