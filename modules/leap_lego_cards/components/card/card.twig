@@ -1,32 +1,48 @@
-<div class="card h-100 {{ link_wrap ? 'position-relative' : '' }}">
-  {# Empty media still renders wrappers and debug comments; only visible media counts. #}
-  {% set media_markup = media|render %}
-  {% if media_markup|striptags('<img><picture><source><video><iframe><svg>')|trim is not empty %}
-    <div class="sf-card-media-wrapper">
-      {{ media_markup }}
+{% set heading_tag = heading_level in ['h2', 'h3', 'h4'] ? heading_level : 'h3' %}
+{% set is_preview = canvas_is_preview|default(false) %}
+{# Allow web, email and phone links, and anything without a scheme. #}
+{% set safe_url = url|default('')|trim %}
+{% if not (safe_url|lower matches '~^(https?:|mailto:|tel:|[/?#]|[^:]*$)~') %}
+  {% set safe_url = '' %}
+{% endif %}
+{% set is_whole_link = link_whole_card|default(false) and safe_url is not empty %}
+{% set card_classes = ['leap-card', is_whole_link ? 'leap-card--linked' : ''] %}
+
+<article{{ attributes.addClass(card_classes) }}>
+  {% if is_preview %}
+    <div class="leap-card__media">
+      {% block media %}{% endblock %}
     </div>
+  {% else %}
+    {% set rendered_media %}{{ block('media') }}{% endset %}
+    {% if rendered_media|trim is not empty %}
+      <div class="leap-card__media">
+        {{ rendered_media }}
+      </div>
+    {% endif %}
   {% endif %}
-  
-  <div class="card-body">
-    {% if title %}
-      <h5 class="card-title">{{ title }}</h5>
-    {% endif %}
-    
+
+  <div class="leap-card__body">
+    <{{ heading_tag }} class="leap-card__title">
+      {% if is_whole_link %}
+        <a class="leap-card__title-link" href="{{ safe_url }}">{{ title }}</a>
+      {% else %}
+        {{ title }}
+      {% endif %}
+    </{{ heading_tag }}>
+
     {% if body %}
-      <div class="card-text">{{ body }}</div>
+      <div class="leap-card__text">
+        {{ body }}
+      </div>
     {% endif %}
-    
-    {% if link_url %}
-      {# Use link_title if provided, otherwise fallback to the URL itself #}
-      {% set link_text = link_title|default(link_url) %}
-      
-      {# 
-        If link_wrap is true, we use Bootstrap's stretched-link class.
-        This makes the whole card clickable while maintaining accessibility.
-      #}
-      <a href="{{ link_url }}" class="btn btn-primary {{ link_wrap ? 'stretched-link' : '' }}">
-        {{ link_text }}
-      </a>
+
+    {% if safe_url and not is_whole_link %}
+      <p class="leap-card__action">
+        <a class="leap-card__link" href="{{ safe_url }}">{{ link_text ?: safe_url }}</a>
+      </p>
+    {% elseif is_whole_link and link_text %}
+      <span class="leap-card__cue" aria-hidden="true">{{ link_text }}</span>
     {% endif %}
   </div>
-</div>
+</article>

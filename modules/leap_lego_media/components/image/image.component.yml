@@ -1,0 +1,47 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image
+description: 'Responsive image with optional caption, alignment, and full-size viewer.'
+status: stable
+group: 'Leap Legos'
+props:
+  type: object
+  required:
+    - image
+  properties:
+    image:
+      type: object
+      title: Image
+      $ref: json-schema-definitions://canvas.module/image
+      examples:
+        - src: 'https://example.com/photo.jpg'
+          alt: 'Example photo'
+          width: 1200
+          height: 800
+    caption:
+      type: string
+      title: Caption
+      examples:
+        - 'My Zorin OS desktop today.'
+    align:
+      type: string
+      title: Alignment
+      enum:
+        - none
+        - left
+        - right
+      meta:enum:
+        none: 'None'
+        left: 'Left'
+        right: 'Right'
+      default: none
+      examples:
+        - none
+    zoom:
+      type: boolean
+      title: Open larger on click
+      default: true
+      examples:
+        - true
+libraryOverrides:
+  dependencies:
+    - core/components.leap_lego_media--image-viewer

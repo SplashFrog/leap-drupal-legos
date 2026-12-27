@@ -1,0 +1,21 @@
+{% set heading_tag = heading_level in ['h2', 'h3', 'h4'] ? heading_level : 'h3' %}
+{% set is_open = open|default(false) or canvas_is_preview|default(false) %}
+{% set item_attributes = attributes.addClass('leap-accordion__item') %}
+{% if is_open %}
+  {% set item_attributes = item_attributes.setAttribute('open', true) %}
+{% endif %}
+
+<details{{ item_attributes }}>
+  <summary class="leap-accordion__summary">
+    <{{ heading_tag }} class="leap-accordion__heading">{{ title }}</{{ heading_tag }}>
+    <svg class="leap-accordion__chevron" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </summary>
+  <div class="leap-accordion__content">
+    {% if body %}
+      {{ body }}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</details>

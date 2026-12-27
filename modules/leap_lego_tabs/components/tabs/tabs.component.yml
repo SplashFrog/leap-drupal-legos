@@ -1,23 +1,24 @@
-$schema: https://git.drupalcode.org/project/drupal/-/raw/11.x/core/assets/schemas/v1/metadata.schema.json
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Tabs
-description: 'A Bootstrap 5.3 tabs component.'
+description: 'A group of tabbed content panels.'
+status: stable
+group: 'Leap Legos'
 props:
   type: object
+  required:
+    - label
   properties:
-    id:
+    label:
       type: string
-    title:
-      type: [string, "null"]
-    body:
-      type: [string, "null"]
-    items:
-      type: array
-      items:
-        type: object
-        properties:
-          id:
-            type: string
-          title:
-            type: [string, "null"]
-          content:
-            type: [string, "null"]
+      title: Accessible group label
+      description: 'Names the tab list for screen readers.'
+      examples:
+        - 'Setups'
+slots:
+  items:
+    title: Tab items
+    description: 'One or more Tab Item components.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

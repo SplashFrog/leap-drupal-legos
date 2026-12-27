@@ -1,0 +1,12 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Carousel Slide
+description: 'A single slide inside a Carousel.'
+status: stable
+group: 'Leap Legos'
+props:
+  type: object
+  properties: {}
+slots:
+  content:
+    title: Slide content
+    description: 'Image, video, or other content displayed in this slide.'

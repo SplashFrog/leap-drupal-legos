@@ -1,0 +1,13 @@
+name: 'Splash Frog Legos - Simple Nav (Layout Builder)'
+core_version_requirement: ^11.3 || ^12
+type: module
+version: '3.0.0'
+description: 'Adds the Simple Navigation block type for Layout Builder. Needs Linkit and Link Attributes. Does not need Canvas.'
+package: 'Splash Frog'
+dependencies:
+  - leap_lego_simple_nav:leap_lego_simple_nav
+  - drupal:block_content
+  - drupal:link
+  - drupal:text
+  - linkit:linkit
+  - link_attributes:linkit_attributes

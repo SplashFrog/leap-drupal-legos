@@ -8,9 +8,11 @@ use Drupal\block_content\Entity\BlockContent;
 use Drupal\block_content\Entity\BlockContentType;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\RenderContext;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\leap_lego_video_carousel\Hook\LeapLegoVideoCarouselHooks;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaTypeInterface;
 use Drupal\Tests\media\Traits\MediaTypeCreationTrait;
@@ -46,6 +48,7 @@ final class VideoCarouselAccessTest extends KernelTestBase {
     'media',
     'media_test_source',
     'block_content',
+    'leap_lego_carousel',
     'leap_lego_video_carousel',
   ];
 
@@ -93,9 +96,11 @@ final class VideoCarouselAccessTest extends KernelTestBase {
    */
   public function testUnpublishedMediaIsSkipped(): void {
     $this->setUpCurrentUser([], ['view media']);
-    [$variables, $metadata] = $this->preprocess($this->createBlock([TRUE, FALSE]));
+    [$variables, $html, $metadata] = $this->preprocess($this->createBlock([TRUE, FALSE]));
 
-    $this->assertCount(1, $variables['carousel_items']);
+    $this->assertCount(1, $variables['carousel']['#slots']['slides']);
+    $this->assertStringContainsString('Video 0', $html);
+    $this->assertStringNotContainsString('Video 1', $html);
     $this->assertContains('user.permissions', $metadata->getCacheContexts());
   }
 
@@ -104,9 +109,10 @@ final class VideoCarouselAccessTest extends KernelTestBase {
    */
   public function testAllUnpublishedGivesEmptyList(): void {
     $this->setUpCurrentUser([], ['view media']);
-    [$variables] = $this->preprocess($this->createBlock([FALSE, FALSE]));
+    [$variables, $html] = $this->preprocess($this->createBlock([FALSE, FALSE]));
 
-    $this->assertSame([], $variables['carousel_items']);
+    $this->assertSame([], $variables['carousel']['#slots']);
+    $this->assertSame('', trim($html));
   }
 
   /**
@@ -114,9 +120,18 @@ final class VideoCarouselAccessTest extends KernelTestBase {
    */
   public function testNoViewMediaPermissionHidesAll(): void {
     $this->setUpCurrentUser([], ['access content']);
-    [$variables] = $this->preprocess($this->createBlock([TRUE]));
+    [$variables, $html] = $this->preprocess($this->createBlock([TRUE]));
 
-    $this->assertSame([], $variables['carousel_items']);
+    $this->assertSame([], $variables['carousel']['#slots']);
+    $this->assertSame('', trim($html));
+  }
+
+  /**
+   * Detailed block view mode maps to carousel_detailed media view mode.
+   */
+  public function testDetailedViewModeMapping(): void {
+    $this->assertSame('carousel_detailed', LeapLegoVideoCarouselHooks::mediaViewMode('detailed'));
+    $this->assertSame('carousel', LeapLegoVideoCarouselHooks::mediaViewMode('full'));
   }
 
   /**
@@ -148,19 +163,22 @@ final class VideoCarouselAccessTest extends KernelTestBase {
   }
 
   /**
-   * Runs the block preprocess and returns its variables and bubbled metadata.
+   * Runs the block preprocess and renders the carousel component.
    *
-   * @return array{0: array, 1: \Drupal\Core\Render\BubbleableMetadata}
-   *   The preprocessed variables and the cache metadata they bubbled.
+   * @return array{0: array, 1: string, 2: \Drupal\Core\Render\BubbleableMetadata}
+   *   The preprocessed variables, rendered HTML, and bubbled cache metadata.
    */
   private function preprocess(BlockContent $block): array {
     $variables = ['content' => ['#block_content' => $block, '#view_mode' => 'default']];
+    $hooks = $this->container->get(LeapLegoVideoCarouselHooks::class);
+    $renderer = $this->container->get(RendererInterface::class);
     $context = new RenderContext();
-    $this->container->get('renderer')->executeInRenderContext($context, static function () use (&$variables): void {
-      leap_lego_video_carousel_preprocess_block($variables);
+    $html = (string) $renderer->executeInRenderContext($context, static function () use ($hooks, $renderer, &$variables): string {
+      $hooks->preprocessBlock($variables);
+      return (string) $renderer->render($variables['carousel']);
     });
     $metadata = $context->isEmpty() ? new BubbleableMetadata() : $context->pop();
-    return [$variables, $metadata];
+    return [$variables, $html, $metadata];
   }
 
 }

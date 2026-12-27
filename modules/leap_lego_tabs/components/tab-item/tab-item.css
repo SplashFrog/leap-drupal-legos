@@ -1,0 +1,25 @@
+.leap-tabs__panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leap-tabs__panel[hidden] {
+  display: none;
+}
+
+.leap-tabs__heading {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leap-tabs__content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leap-tabs__content::after {
+  content: '';
+  display: block;
+  clear: both;
+}

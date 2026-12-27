@@ -1,0 +1,63 @@
+.leap-accordion__summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+}
+
+.leap-accordion__summary::-webkit-details-marker {
+  display: none;
+}
+
+.leap-accordion__heading {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leap-accordion__chevron {
+  flex: none;
+  transition: transform 0.2s ease-out;
+}
+
+.leap-accordion__item[open] > .leap-accordion__summary .leap-accordion__chevron {
+  transform: rotate(180deg);
+}
+
+.leap-accordion__content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leap-accordion__content::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+
+/* Slides rows open and closed. Browsers without ::details-content just snap. */
+.leap-accordion__item::details-content {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+  transition:
+    grid-template-rows 0.3s ease,
+    content-visibility 0.3s allow-discrete;
+}
+
+.leap-accordion__item[open]::details-content {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leap-accordion__item::details-content {
+    transition: none;
+  }
+
+  .leap-accordion__chevron {
+    transition: none;
+  }
+}

@@ -1,135 +1,211 @@
 # Splash Frog - LEAP Legos
 
-**Enterprise-grade, decoupled component building blocks for Drupal 11 Layout
-Builder.**
+Page-building components for Drupal Canvas and Layout Builder. Turn on only
+the ones you need.
 
-The LEAP Legos ecosystem provides a modern, modular approach to site building.
-By leveraging **Drupal 11 Recipes** for configuration and **Single Directory
-Components (SDCs)** for markup, these modules provide instant, battle-tested UI
-components without polluting your active configuration or locking you into
-rigid, legacy templating structures.
+- **One component, both builders.** Canvas and Layout Builder print the same
+  accessible markup.
+- **Works in Canvas alone.** Layout Builder support is a separate module, so a
+  Canvas site doesn't need Paragraphs.
+- **Structure only.** The modules ship layout and behavior. Colors and fonts
+  come from your theme.
+- **You own the config.** Block types and fields come from Drupal recipes that
+  you apply once.
 
 ---
 
-## ✨ Architectural Philosophy
+## 🧩 The Legos
 
-Legacy Drupal modules often bundle configuration (via `config/install`) and
-rigid `.html.twig` templates directly into the module. This creates massive
-headaches for site builders when updates occur or when they want to customize
-the frontend.
+| Lego | For Canvas, turn on | For Layout Builder, turn on |
+|---|---|---|
+| Accordions | `leap_lego_accordions` | `leap_lego_accordions_lb` |
+| Tabs | `leap_lego_tabs` | `leap_lego_tabs_lb` |
+| Cards | `leap_lego_cards` | `leap_lego_cards_lb` |
+| Simple navigation | `leap_lego_simple_nav` | `leap_lego_simple_nav_lb` |
+| Sibling navigation | `leap_lego_sibling_nav` | `leap_lego_sibling_nav_lb` |
+| Image carousel | `leap_lego_carousel` | `leap_lego_image_carousel` |
+| Video carousel | `leap_lego_carousel` | `leap_lego_video_carousel` |
+| Image, image viewer, video | `leap_lego_media` | Canvas only |
 
-**The LEAP Approach:**
-1. **Decoupled Configuration (Recipes):** We do not force configuration on
-   install. You enable the bridging module, and then manually apply the
-   accompanying Drupal Recipe (`drush recipe ...`) to stamp the fields and block
-   types into your active database. You own the config.
-2. **Decoupled Markup (SDCs):** The `.module` files act *only* as data mappers.
-   They extract raw data from Block Content or Paragraph entities, sanitize it,
-   and pass clean variable arrays to your Theme's SDCs.
-3. **Framework Agnostic (Almost):** While optimized for Bootstrap 5 via SDCs,
-   the bridging logic maps data cleanly enough to be consumed by any frontend
-   framework.
+Turning on a Layout Builder module turns on what it needs. Sibling navigation
+lists the pages that share a parent page, or a page's children. It leaves out
+the list when the parent is unpublished or archived.
 
 ---
 
 ## 🛠️ Requirements
 
-- **Drupal:** ^11.3
+- **Drupal:** ^11.3 || ^12
 - **PHP:** >=8.3
-- **Ecosystem:** `layout_builder`, `paragraphs`, `views`
-- **Installed by Composer:** `drupal/paragraphs`, `drupal/linkit`,
-  `drupal/link_attributes`, `drupal/viewfield` (3.x beta), `drupal/tagify`,
-  `splashfrog/leap_smartpaths`
-- **Also needed:** the `leap_media` recipe from `splashfrog/leap-starter`,
-  applied before the Cards, Image Carousel and Video Carousel recipes
-- **Optional:** `drupal/glightbox` and `drupal/glightbox_media_video` for the
-  Video Carousel lightbox recipe
+
+Composer installs only this package. Add the others your Legos need:
+
+| Package | Needed by |
+|---|---|
+| `drupal/canvas:^1.0` | `leap_lego_media` |
+| `drupal/paragraphs:^1.17` | Layout Builder: accordions, tabs, image carousel |
+| `drupal/linkit:^7.0` | Layout Builder: cards, simple navigation, image carousel |
+| `drupal/link_attributes:^2.1` | Layout Builder: cards, image carousel |
+| `drupal/tagify:^2.0` | Layout Builder: sibling navigation form |
+| `drupal/viewfield:^3.0@beta` | Layout Builder: sibling navigation |
+| `splashfrog/leap_smartpaths:^2.0` | Sibling navigation, in both builders |
+| `splashfrog/leap-starter` | Layout Builder: the `leap_media` recipe for cards and both carousels |
+| `drupal/glightbox`, `drupal/glightbox_media_video` | The optional video lightbox recipe |
 
 ---
 
-## 🚀 Installation & Setup
+## 🚀 Setup for Canvas
 
-Because this is an ecosystem of sub-modules, you only enable what you need.
-
-**Step 1: Enable the bridging module**
 ```bash
+composer require splashfrog/leap-legos:^3.0
 drush en leap_lego_accordions
 ```
 
-**Step 2: Apply the Configuration Recipe**
-Every LEAP Lego module requires its corresponding recipe to be applied to
-generate the fields and block types. The module will display a warning messenger
-after enablement with the exact command to run.
+The component is now in the Canvas library. There is no recipe to apply.
+
+Accordions, tabs and carousels are a group with items inside. Drop the group on
+the page first, then drop its rows, tabs or slides into it.
+
+## 🧱 Setup for Layout Builder
+
 ```bash
-drush recipe modules/contrib/leap-legos/modules/leap_lego_accordions/recipes/leap_lego_accordions
+composer require splashfrog/leap-legos:^3.0 drupal/paragraphs:^1.17
+drush en leap_lego_accordions_lb
 ```
 
----
+Then apply the recipe that adds the block type and its fields. The message
+shown when you turn on the module has the exact command:
 
-## 🧩 The Lego Modules
+```bash
+drush recipe <path shown in the message>
+```
 
-### Accordions (`leap_lego_accordions`)
-Provides a Block Type that references "Accordion Item" Paragraphs. The module's
-preprocess logic extracts the parent block ID to guarantee that HTML `id`
-attributes required for Bootstrap collapse logic remain globally unique on the
-page.
-
-### Cards (`leap_lego_cards`)
-Provides a Block Type for rendering distinct content cards. The preprocess logic
-handles complex UI toggles, such as evaluating the `field_card_link_wrap`
-boolean to determine if the entire card DOM should be wrapped in an anchor tag,
-or just render a standalone CTA button.
-
-### Image Carousel (`leap_lego_image_carousel`)
-Provides a Block Type referencing paragraph slides. The module programmatically
-renders the attached Media (Image) entities through Drupal's Entity View Builder
-*before* passing them to the SDC, ensuring responsive image styles (`<picture>`
-tags) are perfectly calculated.
-
-### Tabs (`leap_lego_tabs`)
-Provides a Block Type referencing "Tab Item" Paragraphs. Similar to Accordions,
-it ensures deep DOM ID uniqueness so that Bootstrap 5 active state targeting
-functions flawlessly even when multiple tab blocks exist on the same page.
-
-### Video Carousel (`leap_lego_video_carousel`)
-Unlike the Image Carousel, this module directly references Media (Video)
-entities. The preprocess logic forces the rendering of oEmbed (YouTube/Vimeo)
-logic or native HTML5 `<video>` tags so the frontend SDC simply receives the
-final iframe/video DOM.
-
-### Simple Navigation (`leap_lego_simple_nav`)
-Provides a Block Type for rendering distinct lists of links. It flattens
-multi-value link fields into a clean, iterable array (`url` and `title`) for
-effortless Twig consumption.
-
-### Sibling / Smart Navigation (`leap_lego_sibling_nav`)
-The most complex of the Legos. It leverages embedded Views to build dynamic
-navigation trees.
-- **Auto Navigation:** Inspects the active route, finds the current node, checks
-  its `field_parent_content`, and injects that target ID into a View to
-  automatically display all sibling pages.
-- **Security:** Includes `_leap_lego_sibling_nav_parent_page_published()` to
-  guarantee that unpublished or "archived" parent pages never expose their
-  children in the navigation.
+- Cards and both carousels need the `leap_media` recipe from
+  `splashfrog/leap-starter` first.
+- Sibling navigation needs the `leap_smartpaths` recipe first.
+- The block's introduction field uses the same type as the body field your
+  site's blocks already have.
 
 ---
 
-## 👨‍💻 Developer Information
+## ⬆️ Upgrading from 2.x
 
-### The Preprocess Pattern
-All LEAP Legos follow a strict preprocess mapping pattern in their `.module`
-files:
-1. Extract the `#block_content` entity.
-2. Initialize default scalar variables.
-3. Validate field existence (`$block->hasField(...)`).
-4. Check view access on referenced entities and skip what the viewer may not
-   see.
-5. Filter rich text through its text format (a rendered `processed_text`
-   element).
-6. Inject a clean array (e.g., `accordion_items`) into the `$variables` array.
+Your blocks, fields and content stay as they are. Do this on a local copy
+first.
 
-You will never find raw database queries or hardcoded HTML wrappers inside a
-LEAP Lego `.module` file.
+**1. Update the code.** Name the packages 2.x used to bring in. If you leave
+them out, Composer removes modules your site still has turned on.
+
+```bash
+composer require splashfrog/leap-legos:^3.0 \
+  drupal/paragraphs:^1.17 drupal/linkit:^7.0 drupal/link_attributes:^2.1 \
+  drupal/tagify:^2.0 drupal/viewfield:^3.0@beta \
+  splashfrog/leap_smartpaths:^2.0 --with-all-dependencies
+```
+
+**2. Run the updates.** This turns on the Layout Builder module for each block
+type your site has.
+
+```bash
+drush updb
+```
+
+**3. Export and commit your config.** If you skip this, the next config import
+turns the new Layout Builder modules off again.
+
+```bash
+drush cex
+```
+
+**4. Deploy.** Run `drush updb` right after the new code arrives, and before
+`drush cim`. Until then pages still load, but some blocks look unstyled.
+
+### What changes for visitors
+
+- Tabs, accordions and carousels no longer need Bootstrap's JavaScript.
+- Video carousels no longer play on their own.
+- Carousel buttons appear only when JavaScript is available. Without it, the
+  slides scroll.
+- With "link the whole card" on, the link covers the card and its image.
+
+### If your theme uses the old components
+
+Check your theme for templates that include these components, and for
+`replaces:` lines that name them.
+
+| 2.x component | In 3.x |
+|---|---|
+| `leap_lego_accordions:accordion` | Same name, new props. Rows are now `accordion-item` components in the `items` slot |
+| `leap_lego_tabs:tabs` | Same name, new props. Tabs are now `tab-item` components in the `items` slot |
+| `leap_lego_cards:card` | Same name, new props. The image goes in the `media` slot |
+| `leap_lego_image_carousel:image-carousel` | `leap_lego_carousel:carousel`, with `carousel-slide` in the `slides` slot |
+| `leap_lego_video_carousel:video-carousel` | `leap_lego_carousel:carousel`, with `carousel-slide` in the `slides` slot |
+| `leap_lego_simple_nav:simple-nav` | `leap_lego_simple_nav:nav-list`, with `nav-link` in the `items` slot |
+| `leap_lego_sibling_nav:sibling-nav` | `leap_lego_simple_nav:nav-list` |
+
+The block title and introduction are no longer part of the component. The
+block's own template prints them, for example
+`block--lego-accordions.html.twig`.
+
+A theme that replaces an old component needs its copy updated to the new props
+and slots. Do that before you upgrade the live site.
+
+---
+
+## 🎨 Customizing in your theme
+
+Every component can be restyled or replaced from your theme. Start with the
+smallest change that does the job. All of these apply in Canvas and in Layout
+Builder.
+
+**1. Add your own CSS or JavaScript.** The module's files stay; yours load too.
+
+```yaml
+# my_theme.info.yml
+libraries-extend:
+  core/components.leap_lego_accordions--accordion:
+    - my_theme/accordion
+```
+
+**2. Swap the module's CSS and JavaScript for your own.** The Twig stays.
+
+```yaml
+# my_theme.info.yml
+libraries-override:
+  core/components.leap_lego_accordions--accordion: my_theme/accordion
+  core/components.leap_lego_accordions--accordion-item: false
+```
+
+`false` loads nothing for that component, including anything added to it with
+`libraries-extend`. Name your own library instead if you still need styles.
+
+**3. Replace the whole component.** Use your own Twig, CSS and JavaScript, for
+example to build a Material Design accordion.
+
+```yaml
+# my_theme/components/my-accordion/my-accordion.component.yml
+name: My Accordion
+replaces: 'leap_lego_accordions:accordion'
+noUi: true
+# Then copy the props and slots from the original component.
+```
+
+- Keep the same props and slots. The builders send the same data either way.
+- Set `noUi: true` from the start. Without it, Canvas lists your version next
+  to the original. Editors should keep picking the original; Drupal swaps in
+  yours.
+- Accordion, tabs and carousel are each two components, the group and its item.
+  Replace the item as well if you want to change the rows, tabs or slides.
+- To change only the accordion's slide, set `transition` on
+  `.leap-accordion__item::details-content` in your CSS. The slide is off for
+  visitors who ask for reduced motion.
+
+---
+
+## 👨‍💻 Building or changing a Lego
+
+`docs/building-a-lego.md` in the repository has the file layout, the rules
+every Lego follows, and the checklist a new one must pass.
 
 ---
 

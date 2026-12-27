@@ -1,0 +1,12 @@
+{% set safe_url = leap_safe_nav_url(url|default('')) %}
+{% set is_current = not canvas_is_preview|default(false) and safe_url is not empty and leap_is_current_url(safe_url) %}
+{{ {'#cache': {'contexts': ['url.path']}} }}
+{% if safe_url %}
+  <li{{ attributes.addClass('leap-nav-list__item') }}>
+    <a class="leap-nav-list__link" href="{{ safe_url }}"{% if is_current %} aria-current="page"{% endif %}>{{ title }}</a>
+  </li>
+{% elseif title %}
+  <li{{ attributes.addClass('leap-nav-list__item') }}>
+    <span class="leap-nav-list__text">{{ title }}</span>
+  </li>
+{% endif %}

@@ -1,0 +1,11 @@
+{% set heading_tag = heading_level in ['h2', 'h3', 'h4'] ? heading_level : 'h3' %}
+
+<section{{ attributes.addClass('leap-tabs__panel') }}>
+  <{{ heading_tag }} class="leap-tabs__heading">{{ title }}</{{ heading_tag }}>
+  <div class="leap-tabs__content">
+    {% if body %}
+      {{ body }}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</section>

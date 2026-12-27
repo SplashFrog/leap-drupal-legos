@@ -1,0 +1,47 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Video
+description: 'Privacy-first YouTube video facade that loads the embed only after clicking.'
+status: stable
+group: 'Leap Legos'
+props:
+  type: object
+  required:
+    - url
+    - title
+  properties:
+    url:
+      type: string
+      title: YouTube URL
+      format: uri
+      examples:
+        - 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+    title:
+      type: string
+      title: Title
+      examples:
+        - 'Couch gaming on Linux, start to finish'
+    duration:
+      type: string
+      title: Duration
+      examples:
+        - '12:40'
+    image:
+      type: object
+      title: Poster image
+      $ref: json-schema-definitions://canvas.module/image
+    size:
+      type: string
+      title: Size
+      enum:
+        - large
+        - row
+      meta:enum:
+        large: 'Large'
+        row: 'Row'
+      default: large
+      examples:
+        - large
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

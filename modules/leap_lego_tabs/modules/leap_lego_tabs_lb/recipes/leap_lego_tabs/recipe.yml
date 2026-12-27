@@ -1,0 +1,36 @@
+name: 'Splash Frog Legos - Tabs'
+description: 'Provides configuration for a content block to design tabs using Layout Builder.'
+type: 'Site-Building'
+install:
+  - block_content
+  - paragraphs
+  - text
+  - entity_reference_revisions
+config:
+  strict: false
+  actions:
+    # Created here, not in config/, so it takes the type of the body field the
+    # site already has. Drupal 11.5 changed that type for new sites.
+    field.field.block_content.tabs.body:
+      createIfNotExists:
+        entity_type: block_content
+        field_name: body
+        bundle: tabs
+        label: Introduction
+        description: 'Provide an introduction before displaying the tabs.'
+    core.entity_form_display.block_content.tabs.default:
+      setComponent:
+        name: body
+        options:
+          weight: 2
+          region: content
+          settings:
+            rows: 9
+    core.entity_view_display.block_content.tabs.default:
+      setComponent:
+        name: body
+        options:
+          type: text_default
+          label: hidden
+          weight: 1
+          region: content

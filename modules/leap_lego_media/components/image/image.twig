@@ -1,0 +1,50 @@
+{% set align_value = align in ['none', 'left', 'right'] ? align : 'none' %}
+{% set can_zoom = zoom is defined ? zoom : true %}
+{% set is_preview = canvas_is_preview|default(false) %}
+{% set large_url = file_url(image.src) %}
+{% set sizes = align_value == 'none' ? '(max-width: 600px) 100vw, 90vw' : '(max-width: 600px) 100vw, 44vw' %}
+
+{% set img_props = {
+  src: image.src,
+  class: 'leap-image__img',
+  sizes: sizes,
+} %}
+{% if image.alt is defined and image.alt is not empty %}
+  {% set img_props = img_props|merge({ alt: image.alt }) %}
+{% else %}
+  {% set img_props = img_props|merge({ attributes: create_attribute({ alt: '' }) }) %}
+{% endif %}
+{% if image.width is defined and image.width %}
+  {% set img_props = img_props|merge({ width: image.width }) %}
+{% endif %}
+{% if image.height is defined and image.height %}
+  {% set img_props = img_props|merge({ height: image.height }) %}
+{% endif %}
+
+<figure{{ attributes.addClass(['leap-image', 'leap-image--align-' ~ align_value]) }}>
+  {% if can_zoom %}
+    <a
+      class="leap-image__trigger"
+      href="{{ large_url }}"
+      {% if not is_preview %}data-image-viewer{% endif %}
+      data-image-viewer-src="{{ large_url }}"
+      data-image-viewer-alt="{{ image.alt|default('') }}"
+      data-image-viewer-caption="{{ caption|default('') }}"
+      aria-label="{{ 'View larger: @label'|t({'@label': caption ?: (image.alt ?: 'image'|t)}) }}"
+    >
+      {{ include('canvas:image', img_props, with_context = false) }}
+      <span class="leap-image__zoom-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+        </svg>
+      </span>
+    </a>
+  {% else %}
+    <div class="leap-image__frame">
+      {{ include('canvas:image', img_props, with_context = false) }}
+    </div>
+  {% endif %}
+  {% if caption %}
+    <figcaption class="leap-image__caption">{{ caption }}</figcaption>
+  {% endif %}
+</figure>

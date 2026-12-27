@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Installation hooks for LEAP Lego - Sibling Nav (Layout Builder).
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ *
+ * Points new sites to the recipe. Sites upgrading from 2.x already have it.
+ */
+function leap_lego_sibling_nav_lb_install(): void {
+  if (\Drupal::entityTypeManager()->getStorage('block_content_type')->load('sibling_nav') !== NULL) {
+    return;
+  }
+
+  $module_path = \Drupal::service('extension.list.module')->getPath('leap_lego_sibling_nav_lb');
+  $command = "drush recipe $module_path/recipes/leap_lego_sibling_nav";
+
+  \Drupal::messenger()->addWarning(t('The Splash Frog Legos - Sibling / Smart Navigation (Layout Builder) module has been enabled. <strong>To complete the setup, apply the Smart Paths (leap_smartpaths) recipe if you have not already, then apply the associated recipe:</strong><br><br><code>@command</code>', [
+    '@command' => $command,
+  ]));
+}

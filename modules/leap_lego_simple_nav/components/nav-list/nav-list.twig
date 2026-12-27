@@ -1,0 +1,17 @@
+{% set is_preview = canvas_is_preview|default(false) %}
+{% if is_preview %}
+  <nav{{ attributes.addClass('leap-nav-list') }} aria-label="{{ label }}">
+    <ul class="leap-nav-list__items">
+      {% block items %}{% endblock %}
+    </ul>
+  </nav>
+{% else %}
+  {% set rendered_items %}{{ block('items') }}{% endset %}
+  {% if rendered_items|trim is not empty %}
+    <nav{{ attributes.addClass('leap-nav-list') }} aria-label="{{ label }}">
+      <ul class="leap-nav-list__items">
+        {{ rendered_items }}
+      </ul>
+    </nav>
+  {% endif %}
+{% endif %}

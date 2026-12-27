@@ -1,0 +1,52 @@
+.leap-image {
+  margin: 0;
+  min-width: 0;
+}
+
+.leap-image--align-left {
+  float: left;
+  width: min(340px, 46%);
+  margin: 0.35em 2rem 1.2em 0;
+}
+
+.leap-image--align-right {
+  float: right;
+  width: min(340px, 46%);
+  margin: 0.35em 0 1.2em 2rem;
+}
+
+.leap-image__trigger,
+.leap-image__frame {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.leap-image__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.leap-image__zoom-icon {
+  position: absolute;
+  right: 0.625rem;
+  bottom: 0.625rem;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.leap-image__caption {
+  margin-top: 0.625rem;
+}
+
+@media (max-width: 600px) {
+  .leap-image--align-left,
+  .leap-image--align-right {
+    float: none;
+    width: 100%;
+    margin: 1.2em 0;
+  }
+}

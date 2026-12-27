@@ -1,0 +1,14 @@
+name: 'Splash Frog Legos - Sibling / Smart Navigation (Layout Builder)'
+core_version_requirement: ^11.3 || ^12
+type: module
+version: '3.0.0'
+description: 'Adds the Sibling Navigation block type and View for Layout Builder. Needs Viewfield, Views, and Tagify. Does not need Canvas.'
+package: 'Splash Frog'
+dependencies:
+  - leap_lego_sibling_nav:leap_lego_sibling_nav
+  - drupal:block_content
+  - drupal:text
+  - drupal:views
+  - tagify:tagify
+  - token:token
+  - viewfield:viewfield

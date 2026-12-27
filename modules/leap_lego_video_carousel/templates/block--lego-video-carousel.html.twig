@@ -18,10 +18,14 @@
   {% endif %}
   {{ title_suffix }}
 
-  {% include 'leap_lego_video_carousel:video-carousel' with {
-    'id': carousel_id,
-    'title': content.field_title[0]['#context']['value']|default(''),
-    'body': content.body[0]|default(''),
-    'items': carousel_items
-  } only %}
+  {% if carousel_title %}
+    {% set title_tag = label ? 'h3' : 'h2' %}
+    <{{ title_tag }} class="leap-carousel-block__title">{{ carousel_title }}</{{ title_tag }}>
+  {% endif %}
+
+  {% if carousel_body %}
+    <div class="leap-carousel-block__body">{{ carousel_body }}</div>
+  {% endif %}
+
+  {{ carousel }}
 </div>

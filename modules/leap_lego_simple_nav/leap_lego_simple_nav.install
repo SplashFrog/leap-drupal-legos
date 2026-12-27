@@ -2,25 +2,28 @@
 
 /**
  * @file
- * Installation and update functions for the LEAP Lego - Simple Nav module.
+ * Installation and update hooks for the LEAP Lego - Simple Navigation module.
  */
 
 declare(strict_types=1);
 
 /**
- * Implements hook_install().
- *
- * Provides a post-installation messenger alert with the required Drush recipe
- * command to attach the necessary link fields and block type configuration.
- * Because LEAP Legos use pure configuration recipes rather than config/install
- * directories, this manual prompt is essential for the site builder workflow.
+ * Enables leap_lego_simple_nav_lb on sites with the simple_nav block type.
  */
-function leap_lego_simple_nav_install(): void {
-  // Dynamically determine the path for the recipe command.
-  $module_path = \Drupal::service('extension.list.module')->getPath('leap_lego_simple_nav');
-  $command = "drush recipe $module_path/recipes/leap_lego_simple_nav";
+function leap_lego_simple_nav_update_11001(): ?string {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  if (!$entity_type_manager->hasDefinition('block_content_type')) {
+    return NULL;
+  }
 
-  \Drupal::messenger()->addWarning(t('The Splash Frog Legos - Simple Navigation module has been enabled. <strong>To complete the setup, you must apply the associated recipe:</strong><br><br><code>@command</code>', [
-    '@command' => $command,
-  ]));
+  if ($entity_type_manager->getStorage('block_content_type')->load('simple_nav') === NULL) {
+    return NULL;
+  }
+
+  if (\Drupal::moduleHandler()->moduleExists('leap_lego_simple_nav_lb')) {
+    return NULL;
+  }
+
+  \Drupal::service('module_installer')->install(['leap_lego_simple_nav_lb']);
+  return 'Enabled leap_lego_simple_nav_lb for the existing simple_nav block type.';
 }

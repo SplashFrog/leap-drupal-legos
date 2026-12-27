@@ -1,0 +1,37 @@
+name: 'Splash Frog Legos - Simple Navigation'
+description: 'Provides configuration for a content block to design simple navigation menus using Layout Builder.'
+type: 'Site-Building'
+install:
+  - block_content
+  - link
+  - linkit
+  - linkit_attributes
+  - text
+config:
+  strict: false
+  actions:
+    # Created here, not in config/, so it takes the type of the body field the
+    # site already has. Drupal 11.5 changed that type for new sites.
+    field.field.block_content.simple_nav.body:
+      createIfNotExists:
+        entity_type: block_content
+        field_name: body
+        bundle: simple_nav
+        label: Introduction
+        description: ''
+    core.entity_form_display.block_content.simple_nav.default:
+      setComponent:
+        name: body
+        options:
+          weight: 2
+          region: content
+          settings:
+            rows: 9
+    core.entity_view_display.block_content.simple_nav.default:
+      setComponent:
+        name: body
+        options:
+          type: text_default
+          label: hidden
+          weight: 1
+          region: content

@@ -1,0 +1,75 @@
+.leap-video {
+  min-width: 0;
+}
+
+.leap-video__trigger {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.leap-video--row .leap-video__trigger {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.leap-video__poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.leap-video__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.leap-video__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+}
+
+.leap-video__caption {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.leap-video__title {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.leap-video__meta {
+  display: block;
+}
+
+.leap-video__player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.leap-video__iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+@media (max-width: 600px) {
+  .leap-video--row .leap-video__trigger {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+}

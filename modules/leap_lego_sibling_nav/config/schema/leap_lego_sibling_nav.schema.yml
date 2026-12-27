@@ -1,0 +1,24 @@
+block.settings.leap_lego_sibling_nav:
+  type: block_settings
+  label: 'Sibling Navigation block settings'
+  constraints:
+    FullyValidatable: null
+  mapping:
+    mode:
+      type: string
+      label: 'Navigation mode'
+      constraints:
+        Choice:
+          choices:
+            - siblings
+            - children
+    parent_nid:
+      type: integer
+      label: 'Parent page ID'
+      nullable: true
+      constraints:
+        Range:
+          min: 1
+    nav_label:
+      type: label
+      label: 'Accessible navigation label'

@@ -1,0 +1,38 @@
+name: 'Splash Frog Legos - Sibling / Smart Navigation'
+description: 'Provides configuration for a content block to design sibling navigations using Layout Builder.'
+type: 'Site-Building'
+install:
+  - block_content
+  - leap_smartpaths
+  - viewfield
+  - views
+  - text
+  - tagify
+config:
+  strict: false
+  actions:
+    # Created here, not in config/, so it takes the type of the body field the
+    # site already has. Drupal 11.5 changed that type for new sites.
+    field.field.block_content.sibling_nav.body:
+      createIfNotExists:
+        entity_type: block_content
+        field_name: body
+        bundle: sibling_nav
+        label: Introduction
+        description: ''
+    core.entity_form_display.block_content.sibling_nav.default:
+      setComponent:
+        name: body
+        options:
+          weight: 2
+          region: content
+          settings:
+            rows: 9
+    core.entity_view_display.block_content.sibling_nav.default:
+      setComponent:
+        name: body
+        options:
+          type: text_default
+          label: hidden
+          weight: 1
+          region: content

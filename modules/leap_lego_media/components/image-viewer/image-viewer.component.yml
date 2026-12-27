@@ -1,0 +1,13 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Image Viewer
+description: 'Shared page-level dialog viewer opened by links marked data-image-viewer.'
+status: stable
+group: 'Leap Legos'
+noUi: true
+props:
+  type: object
+  properties: {}
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

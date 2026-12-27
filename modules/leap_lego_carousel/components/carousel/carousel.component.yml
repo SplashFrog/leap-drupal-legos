@@ -1,0 +1,24 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Carousel
+description: 'Scroll-snap horizontal carousel with keyboard-accessible controls.'
+status: stable
+group: 'Leap Legos'
+props:
+  type: object
+  required:
+    - label
+  properties:
+    label:
+      type: string
+      title: Accessible carousel label
+      description: 'Names the carousel region for screen readers.'
+      examples:
+        - 'Screenshots'
+slots:
+  slides:
+    title: Slides
+    description: 'One or more Carousel Slide components.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

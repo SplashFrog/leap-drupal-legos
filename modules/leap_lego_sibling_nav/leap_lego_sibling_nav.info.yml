@@ -1,11 +1,10 @@
 name: 'Splash Frog Legos - Sibling / Smart Navigation'
-core_version_requirement: ^11.3
+core_version_requirement: ^11.3 || ^12
 type: module
-version: '2.1.0'
-description: 'Provides the SDC and bridging logic for Sibling Navigation. Apply the associated recipe to install the block and Views configuration to auto-calculate paths based on the current node.'
+version: '3.0.0'
+description: 'Lists sibling or child pages from a parent reference field for Canvas and Layout Builder. Uses Simple Nav and Smart Paths.'
 package: 'Splash Frog'
 dependencies:
-  - drupal:block_content
+  - drupal:node
+  - leap_lego_simple_nav:leap_lego_simple_nav
   - leap_smartpaths:leap_smartpaths
-  - viewfield:viewfield
-  - drupal:views

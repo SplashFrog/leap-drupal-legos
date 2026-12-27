@@ -2,26 +2,28 @@
 
 /**
  * @file
- * Installation and update functions for the LEAP Lego - Tabs module.
+ * Installation and update hooks for the LEAP Lego - Tabs module.
  */
 
 declare(strict_types=1);
 
 /**
- * Implements hook_install().
- *
- * Provides a post-installation messenger alert with the required Drush recipe
- * command to attach the necessary paragraph fields and block type
- * configuration.
- * Because LEAP Legos use pure configuration recipes rather than config/install
- * directories, this manual prompt is essential for the site builder workflow.
+ * Enables leap_lego_tabs_lb on sites that have the tabs block type.
  */
-function leap_lego_tabs_install(): void {
-  // Dynamically determine the path for the recipe command.
-  $module_path = \Drupal::service('extension.list.module')->getPath('leap_lego_tabs');
-  $command = "drush recipe $module_path/recipes/leap_lego_tabs";
+function leap_lego_tabs_update_11001(): ?string {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  if (!$entity_type_manager->hasDefinition('block_content_type')) {
+    return NULL;
+  }
 
-  \Drupal::messenger()->addWarning(t('The Splash Frog Legos - Tabs module has been enabled. <strong>To complete the setup, you must apply the associated recipe:</strong><br><br><code>@command</code>', [
-    '@command' => $command,
-  ]));
+  if ($entity_type_manager->getStorage('block_content_type')->load('tabs') === NULL) {
+    return NULL;
+  }
+
+  if (\Drupal::moduleHandler()->moduleExists('leap_lego_tabs_lb')) {
+    return NULL;
+  }
+
+  \Drupal::service('module_installer')->install(['leap_lego_tabs_lb']);
+  return 'Enabled leap_lego_tabs_lb for the existing tabs block type.';
 }

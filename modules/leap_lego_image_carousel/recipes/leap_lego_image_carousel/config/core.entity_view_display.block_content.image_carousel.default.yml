@@ -3,7 +3,6 @@ status: true
 dependencies:
   config:
     - block_content.type.image_carousel
-    - field.field.block_content.image_carousel.body
     - field.field.block_content.image_carousel.field_carousel_images
     - field.field.block_content.image_carousel.field_title
   module:
@@ -14,13 +13,6 @@ targetEntityType: block_content
 bundle: image_carousel
 mode: default
 content:
-  body:
-    type: text_default
-    label: hidden
-    settings: {  }
-    third_party_settings: {  }
-    weight: 1
-    region: content
   field_carousel_images:
     type: entity_reference_revisions_entity_view
     label: hidden

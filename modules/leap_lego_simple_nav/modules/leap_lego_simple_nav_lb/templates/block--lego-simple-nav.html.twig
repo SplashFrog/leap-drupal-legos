@@ -1,0 +1,31 @@
+{#
+/**
+ * @file
+ * Default module theme implementation for the simple navigation block content type.
+ */
+#}
+{% set block_classes = [
+  'block',
+  'block-' ~ configuration.provider|clean_class,
+  'block-' ~ plugin_id|clean_class,
+  layout ? 'layout--' ~ layout|clean_class,
+] %}
+
+<div{{ attributes.addClass(block_classes) }}>
+  {{ title_prefix }}
+  {% if label %}
+    <h2{{ title_attributes }}>{{ label }}</h2>
+  {% endif %}
+  {{ title_suffix }}
+
+  {% if nav_title %}
+    {% set title_tag = label ? 'h3' : 'h2' %}
+    <{{ title_tag }} class="leap-simple-nav-block__title">{{ nav_title }}</{{ title_tag }}>
+  {% endif %}
+
+  {% if nav_body %}
+    <div class="leap-simple-nav-block__body">{{ nav_body }}</div>
+  {% endif %}
+
+  {{ nav_list }}
+</div>

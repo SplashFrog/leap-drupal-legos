@@ -3,7 +3,6 @@ status: true
 dependencies:
   config:
     - block_content.type.image_carousel
-    - field.field.block_content.image_carousel.body
     - field.field.block_content.image_carousel.field_carousel_images
     - field.field.block_content.image_carousel.field_title
   module:
@@ -14,16 +13,6 @@ targetEntityType: block_content
 bundle: image_carousel
 mode: default
 content:
-  body:
-    type: text_textarea_with_summary
-    weight: 2
-    region: content
-    settings:
-      rows: 9
-      summary_rows: 3
-      placeholder: ''
-      show_summary: false
-    third_party_settings: {  }
   field_carousel_images:
     type: paragraphs
     weight: 3

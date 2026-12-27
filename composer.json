@@ -1,6 +1,6 @@
 {
   "name": "splashfrog/leap-legos",
-  "description": "Enterprise-grade, decoupled component building blocks for Drupal 11 Layout Builder.",
+  "description": "Decoupled component building blocks for Drupal Canvas and Layout Builder.",
   "type": "drupal-module",
   "homepage": "https://github.com/SplashFrog/leap-drupal-legos",
   "authors": [
@@ -17,15 +17,16 @@
   },
   "require": {
     "php": ">=8.3",
-    "drupal/core": "^11.3",
-    "drupal/link_attributes": "^2.1",
-    "drupal/linkit": "^7.0",
-    "drupal/paragraphs": "^1.17",
-    "drupal/tagify": "^2.0",
-    "drupal/viewfield": "^3.0@beta",
-    "splashfrog/leap_smartpaths": "^1.0"
+    "drupal/core": "^11.3 || ^12"
   },
   "suggest": {
+    "drupal/canvas": "^1.0 — Required by leap_lego_media.",
+    "drupal/paragraphs": "^1.17 — Required by Layout Builder submodules for Accordions, Tabs, and Image Carousel.",
+    "drupal/linkit": "^7.0 — Required by Layout Builder submodules for Cards, Image Carousel, and Simple Navigation.",
+    "drupal/link_attributes": "^2.1 — Required by Layout Builder submodules for Cards and Image Carousel.",
+    "drupal/tagify": "^2.0 — Used by Layout Builder recipe forms.",
+    "drupal/viewfield": "^3.0@beta — Required by the Sibling Navigation Layout Builder submodule.",
+    "splashfrog/leap_smartpaths": "^2.0 — Required by Sibling Navigation.",
     "splashfrog/leap-starter": "Provides the leap_media recipe that the Cards, Image Carousel and Video Carousel recipes need.",
     "drupal/glightbox": "For the optional Video Carousel lightbox recipe.",
     "drupal/glightbox_media_video": "For the optional Video Carousel lightbox recipe."

@@ -14,6 +14,31 @@ config:
     - field.storage.media.field_video_date
     - field.storage.media.field_video_display_title
   actions:
+    # Created here, not in config/, so it takes the type of the body field the
+    # site already has. Drupal 11.5 changed that type for new sites.
+    field.field.block_content.video_carousel.body:
+      createIfNotExists:
+        entity_type: block_content
+        field_name: body
+        bundle: video_carousel
+        label: Introduction
+        description: ''
+    core.entity_form_display.block_content.video_carousel.default:
+      setComponent:
+        name: body
+        options:
+          weight: 2
+          region: content
+          settings:
+            rows: 9
+    core.entity_view_display.block_content.video_carousel.default:
+      setComponent:
+        name: body
+        options:
+          type: text_default
+          label: hidden
+          weight: 1
+          region: content
     core.entity_form_display.media.remote_video.default:
       setProperties: &video_form_components
         content.field_video_summary:

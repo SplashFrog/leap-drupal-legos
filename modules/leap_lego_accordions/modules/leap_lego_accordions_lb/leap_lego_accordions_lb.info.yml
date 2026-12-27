@@ -1,0 +1,11 @@
+name: 'Splash Frog Legos - Accordions (Layout Builder)'
+core_version_requirement: ^11.3 || ^12
+type: module
+version: '3.0.0'
+description: 'Adds the Accordions block type for Layout Builder. Needs Paragraphs. Does not need Canvas.'
+package: 'Splash Frog'
+dependencies:
+  - leap_lego_accordions:leap_lego_accordions
+  - drupal:block_content
+  - entity_reference_revisions:entity_reference_revisions
+  - paragraphs:paragraphs

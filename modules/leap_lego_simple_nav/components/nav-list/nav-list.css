@@ -1,0 +1,12 @@
+.leap-nav-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.leap-nav-list__item {
+  margin: 0;
+}

@@ -1,0 +1,20 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Nav List
+description: 'A horizontal or vertical list of navigation links.'
+status: stable
+group: 'Leap Legos'
+props:
+  type: object
+  required:
+    - label
+  properties:
+    label:
+      type: string
+      title: Accessible navigation label
+      description: 'Names the navigation landmark for screen readers.'
+      examples:
+        - 'About section'
+slots:
+  items:
+    title: Links
+    description: 'One or more Nav Link components.'

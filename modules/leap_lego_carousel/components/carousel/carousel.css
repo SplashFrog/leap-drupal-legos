@@ -1,0 +1,57 @@
+.leap-carousel {
+  min-width: 0;
+}
+
+.leap-carousel__controls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+}
+
+.leap-carousel__live {
+  left: 0;
+  top: 0;
+}
+
+.leap-carousel__controls[hidden] {
+  display: none;
+}
+
+.leap-carousel__btn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.leap-carousel__btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.leap-carousel__track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(85%, 980px);
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.leap-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.leap-carousel[data-leap-carousel-preview='true'] .leap-carousel__track {
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  overflow-x: visible;
+  scroll-snap-type: none;
+}

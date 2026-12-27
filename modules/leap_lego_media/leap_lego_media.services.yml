@@ -1,0 +1,5 @@
+services:
+  leap_lego_media.twig_extension:
+    class: Drupal\leap_lego_media\Twig\LeapLegoMediaTwigExtension
+    tags:
+      - { name: twig.extension }

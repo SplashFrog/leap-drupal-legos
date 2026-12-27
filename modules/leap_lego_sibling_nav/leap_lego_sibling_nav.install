@@ -2,25 +2,28 @@
 
 /**
  * @file
- * Installation and update functions for the LEAP Lego - Sibling Nav module.
+ * Installation and update hooks for the LEAP Lego - Sibling Nav module.
  */
 
 declare(strict_types=1);
 
 /**
- * Implements hook_install().
- *
- * Provides a post-installation messenger alert with the required Drush recipe
- * command to attach the necessary block type configuration and view imports.
- * Because LEAP Legos use pure configuration recipes rather than config/install
- * directories, this manual prompt is essential for the site builder workflow.
+ * Enable Simple Nav and the Layout Builder submodule on upgrading 2.x sites.
  */
-function leap_lego_sibling_nav_install(): void {
-  // Dynamically determine the path for the recipe command.
-  $module_path = \Drupal::service('extension.list.module')->getPath('leap_lego_sibling_nav');
-  $command = "drush recipe $module_path/recipes/leap_lego_sibling_nav";
+function leap_lego_sibling_nav_update_11001(): void {
+  $module_handler = \Drupal::moduleHandler();
+  $installer = \Drupal::service('module_installer');
 
-  \Drupal::messenger()->addWarning(t('The Splash Frog Legos - Sibling / Smart Navigation module has been enabled. <strong>To complete the setup, you must apply the associated recipe:</strong><br><br><code>@command</code>', [
-    '@command' => $command,
-  ]));
+  if (!$module_handler->moduleExists('leap_lego_simple_nav')) {
+    $installer->install(['leap_lego_simple_nav']);
+  }
+
+  if (!$module_handler->moduleExists('block_content')) {
+    return;
+  }
+
+  $storage = \Drupal::entityTypeManager()->getStorage('block_content_type');
+  if ($storage->load('sibling_nav') !== NULL && !$module_handler->moduleExists('leap_lego_sibling_nav_lb')) {
+    $installer->install(['leap_lego_sibling_nav_lb']);
+  }
 }

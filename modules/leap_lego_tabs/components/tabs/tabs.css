@@ -1,0 +1,26 @@
+.leap-tabs {
+  min-width: 0;
+}
+
+.leap-tabs__list {
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.leap-tabs__list::-webkit-scrollbar {
+  display: none;
+}
+
+.leap-tabs__tab {
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.leap-tabs__panels {
+  display: grid;
+  min-width: 0;
+}

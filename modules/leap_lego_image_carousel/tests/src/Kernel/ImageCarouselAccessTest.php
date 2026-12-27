@@ -8,9 +8,11 @@ use Drupal\block_content\Entity\BlockContent;
 use Drupal\block_content\Entity\BlockContentType;
 use Drupal\Core\Render\BubbleableMetadata;
 use Drupal\Core\Render\RenderContext;
+use Drupal\Core\Render\RendererInterface;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\leap_lego_image_carousel\Hook\LeapLegoImageCarouselHooks;
 use Drupal\media\Entity\Media;
 use Drupal\media\MediaTypeInterface;
 use Drupal\paragraphs\Entity\Paragraph;
@@ -44,12 +46,14 @@ final class ImageCarouselAccessTest extends KernelTestBase {
     'field',
     'file',
     'image',
+    'link',
     'text',
     'media',
     'media_test_source',
     'block_content',
     'entity_reference_revisions',
     'paragraphs',
+    'leap_lego_carousel',
     'leap_lego_image_carousel',
   ];
 
@@ -91,6 +95,26 @@ final class ImageCarouselAccessTest extends KernelTestBase {
       'entity_type' => 'paragraph',
       'bundle' => 'images_carousel',
     ])->save();
+    FieldStorageConfig::create([
+      'field_name' => 'field_title',
+      'entity_type' => 'paragraph',
+      'type' => 'string',
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'field_title',
+      'entity_type' => 'paragraph',
+      'bundle' => 'images_carousel',
+    ])->save();
+    FieldStorageConfig::create([
+      'field_name' => 'field_link',
+      'entity_type' => 'paragraph',
+      'type' => 'link',
+    ])->save();
+    FieldConfig::create([
+      'field_name' => 'field_link',
+      'entity_type' => 'paragraph',
+      'bundle' => 'images_carousel',
+    ])->save();
 
     BlockContentType::create(['id' => 'image_carousel', 'label' => 'Image carousel'])->save();
     FieldStorageConfig::create([
@@ -112,12 +136,14 @@ final class ImageCarouselAccessTest extends KernelTestBase {
    */
   public function testUnpublishedImageRendersEmpty(): void {
     $this->setUpCurrentUser([], ['view media']);
-    [$variables, $metadata] = $this->preprocess($this->createBlock([TRUE, FALSE]));
+    [$variables, $html, $metadata] = $this->preprocess($this->createBlock([TRUE, FALSE]));
 
-    $items = $variables['carousel_items'];
-    $this->assertCount(2, $items);
-    $this->assertNotSame('', (string) $items[0]['media']);
-    $this->assertSame('', (string) $items[1]['media']);
+    $slides = $variables['carousel']['#slots']['slides'];
+    $this->assertCount(2, $slides);
+    $this->assertArrayHasKey('media', $slides[0]['#slots']['content']);
+    $this->assertArrayNotHasKey('content', $slides[1]['#slots']);
+    $this->assertStringContainsString('Image 0', $html);
+    $this->assertStringNotContainsString('Image 1', $html);
     $this->assertContains('user.permissions', $metadata->getCacheContexts());
   }
 
@@ -130,15 +156,41 @@ final class ImageCarouselAccessTest extends KernelTestBase {
       'type' => 'image_carousel',
       'info' => 'Carousel',
       'field_carousel_images' => [
-        Paragraph::create(['type' => 'images_carousel']),
-        Paragraph::create(['type' => 'images_carousel', 'status' => FALSE]),
+        Paragraph::create(['type' => 'images_carousel', 'field_title' => 'Visible slide']),
+        Paragraph::create(['type' => 'images_carousel', 'field_title' => 'Hidden slide', 'status' => FALSE]),
       ],
     ]);
     $block->save();
-    [$variables, $metadata] = $this->preprocess($block);
+    [$variables, $html, $metadata] = $this->preprocess($block);
 
-    $this->assertCount(1, $variables['carousel_items']);
+    $this->assertCount(1, $variables['carousel']['#slots']['slides']);
+    $this->assertStringContainsString('Visible slide', $html);
+    $this->assertStringNotContainsString('Hidden slide', $html);
     $this->assertContains('config:paragraphs.settings', $metadata->getCacheTags());
+  }
+
+  /**
+   * Slide title and link render inside the shared carousel-slide component.
+   */
+  public function testSlideTitleAndLinkRender(): void {
+    $this->setUpCurrentUser([], ['view media']);
+    $block = BlockContent::create([
+      'type' => 'image_carousel',
+      'info' => 'Carousel',
+      'field_carousel_images' => [
+        Paragraph::create([
+          'type' => 'images_carousel',
+          'field_title' => 'Slide heading <b>& more',
+          'field_link' => ['uri' => 'https://example.com', 'title' => 'Read post'],
+        ]),
+      ],
+    ]);
+    $block->save();
+    [, $html] = $this->preprocess($block);
+
+    $this->assertStringContainsString('Slide heading &lt;b&gt;&amp; more', $html);
+    $this->assertStringContainsString('https://example.com', $html);
+    $this->assertStringContainsString('Read post', $html);
   }
 
   /**
@@ -170,19 +222,22 @@ final class ImageCarouselAccessTest extends KernelTestBase {
   }
 
   /**
-   * Runs the block preprocess and returns its variables and bubbled metadata.
+   * Runs the block preprocess and renders the carousel component.
    *
-   * @return array{0: array, 1: \Drupal\Core\Render\BubbleableMetadata}
-   *   The preprocessed variables and the cache metadata they bubbled.
+   * @return array{0: array, 1: string, 2: \Drupal\Core\Render\BubbleableMetadata}
+   *   The preprocessed variables, rendered HTML, and bubbled cache metadata.
    */
   private function preprocess(BlockContent $block): array {
     $variables = ['content' => ['#block_content' => $block, '#view_mode' => 'default']];
+    $hooks = $this->container->get(LeapLegoImageCarouselHooks::class);
+    $renderer = $this->container->get(RendererInterface::class);
     $context = new RenderContext();
-    $this->container->get('renderer')->executeInRenderContext($context, static function () use (&$variables): void {
-      leap_lego_image_carousel_preprocess_block($variables);
+    $html = (string) $renderer->executeInRenderContext($context, static function () use ($hooks, $renderer, &$variables): string {
+      $hooks->preprocessBlock($variables);
+      return (string) $renderer->render($variables['carousel']);
     });
     $metadata = $context->isEmpty() ? new BubbleableMetadata() : $context->pop();
-    return [$variables, $metadata];
+    return [$variables, $html, $metadata];
   }
 
 }

@@ -1,0 +1,6 @@
+services:
+  leap_lego_simple_nav.twig_extension:
+    class: Drupal\leap_lego_simple_nav\Twig\LeapLegoSimpleNavTwigExtension
+    arguments: ['@request_stack']
+    tags:
+      - { name: twig.extension }

@@ -1,0 +1,22 @@
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
+name: Nav Link
+description: 'A single link inside a Nav List.'
+status: stable
+group: 'Leap Legos'
+props:
+  type: object
+  required:
+    - title
+    - url
+  properties:
+    title:
+      type: string
+      title: Link text
+      examples:
+        - 'My setup'
+    url:
+      type: string
+      title: URL
+      format: uri-reference
+      examples:
+        - '/my-setup'

@@ -1,0 +1,15 @@
+name: 'Splash Frog Legos - Cards (Layout Builder)'
+core_version_requirement: ^11.3 || ^12
+type: module
+version: '3.0.0'
+description: 'Adds the Cards block type for Layout Builder. Needs Media, Linkit, and Link Attributes. Does not need Canvas.'
+package: 'Splash Frog'
+dependencies:
+  - leap_lego_cards:leap_lego_cards
+  - drupal:block_content
+  - drupal:image
+  - drupal:link
+  - drupal:media
+  - drupal:media_library
+  - linkit:linkit
+  - link_attributes:linkit_attributes

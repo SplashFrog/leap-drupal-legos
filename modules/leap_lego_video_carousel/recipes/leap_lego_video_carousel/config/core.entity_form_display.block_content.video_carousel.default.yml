@@ -3,7 +3,6 @@ status: true
 dependencies:
   config:
     - block_content.type.video_carousel
-    - field.field.block_content.video_carousel.body
     - field.field.block_content.video_carousel.field_title
     - field.field.block_content.video_carousel.field_videos
   module:
@@ -14,16 +13,6 @@ targetEntityType: block_content
 bundle: video_carousel
 mode: default
 content:
-  body:
-    type: text_textarea_with_summary
-    weight: 2
-    region: content
-    settings:
-      rows: 9
-      summary_rows: 3
-      placeholder: ''
-      show_summary: false
-    third_party_settings: {  }
   field_title:
     type: string_textfield
     weight: 1

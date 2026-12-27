@@ -1,0 +1,19 @@
+.leap-carousel__slide {
+  position: relative;
+  scroll-snap-align: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.leap-carousel__slide img,
+.leap-carousel__slide video,
+.leap-carousel__slide iframe {
+  display: block;
+  max-width: 100%;
+}
+
+.leap-carousel__slide iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}

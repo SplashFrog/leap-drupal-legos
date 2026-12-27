@@ -1,0 +1,41 @@
+name: 'Splash Frog Legos - Cards'
+description: 'Provides configuration for a content block to design cards using Layout Builder. Requires the Splash Frog media types (leap_media) recipe first.'
+type: 'Site-Building'
+install:
+  - block_content
+  - image
+  - language
+  - media
+  - media_library
+  - link
+  - linkit
+  - linkit_attributes
+  - text
+config:
+  strict: false
+  actions:
+    # Created here, not in config/, so it takes the type of the body field the
+    # site already has. Drupal 11.5 changed that type for new sites.
+    field.field.block_content.cards.body:
+      createIfNotExists:
+        entity_type: block_content
+        field_name: body
+        bundle: cards
+        label: 'Card Body'
+        description: ''
+    core.entity_form_display.block_content.cards.default:
+      setComponent:
+        name: body
+        options:
+          weight: 3
+          region: content
+          settings:
+            rows: 9
+    core.entity_view_display.block_content.cards.default:
+      setComponent:
+        name: body
+        options:
+          type: text_default
+          label: hidden
+          weight: 1
+          region: content

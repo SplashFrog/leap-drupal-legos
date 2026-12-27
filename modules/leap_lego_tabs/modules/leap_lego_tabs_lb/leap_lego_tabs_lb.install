@@ -1,0 +1,26 @@
+<?php
+
+/**
+ * @file
+ * Installation hooks for the LEAP Lego - Tabs (Layout Builder) module.
+ */
+
+declare(strict_types=1);
+
+/**
+ * Implements hook_install().
+ *
+ * Points new sites to the recipe. Sites upgrading from 2.x already have it.
+ */
+function leap_lego_tabs_lb_install(): void {
+  if (\Drupal::entityTypeManager()->getStorage('block_content_type')->load('tabs') !== NULL) {
+    return;
+  }
+
+  $module_path = \Drupal::service('extension.list.module')->getPath('leap_lego_tabs_lb');
+  $command = "drush recipe $module_path/recipes/leap_lego_tabs";
+
+  \Drupal::messenger()->addWarning(t('The Splash Frog Legos - Tabs (Layout Builder) module has been enabled. <strong>To complete the setup, apply the associated recipe:</strong><br><br><code>@command</code>', [
+    '@command' => $command,
+  ]));
+}

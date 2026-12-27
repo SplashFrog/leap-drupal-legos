@@ -1,26 +1,17 @@
-<div class="sf-lego-accordion">
-  {% if title %}
-    <h3 class="mb-4">{{ title }}</h3>
-  {% endif %}
-  
-  {% if body %}
-    <div class="mb-4">{{ body }}</div>
-  {% endif %}
-
-  <div class="accordion" id="{{ id }}">
-    {% for item in items %}
-      <div class="accordion-item">
-        <h2 class="accordion-header" id="heading-{{ item.id }}">
-          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ item.id }}" aria-expanded="false" aria-controls="collapse-{{ item.id }}">
-            {{ item.title }}
-          </button>
-        </h2>
-        <div id="collapse-{{ item.id }}" class="accordion-collapse collapse" aria-labelledby="heading-{{ item.id }}" data-bs-parent="#{{ id }}">
-          <div class="accordion-body">
-            {{ item.content }}
-          </div>
-        </div>
-      </div>
-    {% endfor %}
+{% set is_preview = canvas_is_preview|default(false) %}
+{% if is_preview %}
+  <div{{ attributes.addClass('leap-accordion') }}>
+    {% block items %}{% endblock %}
   </div>
-</div>
+{% else %}
+  {% set rendered_items %}{{ block('items') }}{% endset %}
+  {% if rendered_items|trim is not empty %}
+    {% set accordion_attributes = attributes.addClass('leap-accordion') %}
+    {% if single %}
+      {% set accordion_attributes = accordion_attributes.setAttribute('data-leap-accordion-single', 'true') %}
+    {% endif %}
+    <div{{ accordion_attributes }}>
+      {{ rendered_items }}
+    </div>
+  {% endif %}
+{% endif %}

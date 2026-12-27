@@ -1,0 +1,58 @@
+{% set youtube_id = leap_youtube_id(url|default('')) %}
+{% set size_value = size in ['large', 'row'] ? size : 'large' %}
+{% set is_preview = canvas_is_preview|default(false) %}
+
+{% if youtube_id %}
+  {% set has_image = image is defined and image.src is defined and image.src is not empty %}
+  {% set video_attributes = attributes.addClass(['leap-video', 'leap-video--' ~ size_value]) %}
+  {% if is_preview %}
+    {% set video_attributes = video_attributes.setAttribute('data-leap-video-preview', 'true') %}
+  {% endif %}
+
+  <div{{ video_attributes }}>
+    <a
+      class="leap-video__trigger"
+      href="https://www.youtube.com/watch?v={{ youtube_id }}"
+      data-youtube-id="{{ youtube_id }}"
+      data-video-title="{{ title }}"
+    >
+      <span class="leap-video__poster{{ has_image ? '' : ' leap-video__poster--empty' }}">
+        {% if has_image %}
+          {% set img_props = {
+            src: image.src,
+            class: 'leap-video__img',
+            sizes: size_value == 'row' ? '180px' : '(max-width: 600px) 100vw, 60vw',
+            attributes: create_attribute({ alt: '' }),
+          } %}
+          {% if image.width is defined and image.width %}
+            {% set img_props = img_props|merge({ width: image.width }) %}
+          {% endif %}
+          {% if image.height is defined and image.height %}
+            {% set img_props = img_props|merge({ height: image.height }) %}
+          {% endif %}
+          {{ include('canvas:image', img_props, with_context = false) }}
+        {% endif %}
+        <span class="leap-video__play" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.5v13l11-6.5z" />
+          </svg>
+        </span>
+      </span>
+      <span class="leap-video__caption">
+        <span class="leap-video__title"><span class="visually-hidden">{{ 'Play video: '|t }}</span>{{ title }}</span>
+        <span class="leap-video__meta">
+          {% if duration %}{{ duration }} · {% endif %}{{ 'Plays from YouTube'|t }}
+        </span>
+      </span>
+    </a>
+  </div>
+{% else %}
+  {% set safe_url = leap_safe_external_url(url|default('')) %}
+  <p{{ attributes.addClass(['leap-video', 'leap-video--fallback']) }}>
+    {% if safe_url %}
+      <a class="leap-video__fallback-link" href="{{ safe_url }}">{{ title }}{% if duration %} ({{ duration }}){% endif %}</a>
+    {% else %}
+      <span class="leap-video__fallback-text">{{ title }}</span>
+    {% endif %}
+  </p>
+{% endif %}

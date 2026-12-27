@@ -33,8 +33,13 @@ jobs:
           composer config --no-plugins allow-plugins.tbachert/spi true
           composer config repositories.leap-legos '{"type": "path", "url": "../leap-legos", "options": {"symlink": false}}'
           composer require --no-interaction --with-all-dependencies \
-            'splashfrog/leap-legos:*@dev' 'drupal/viewfield:^3.0@beta' \
+            'splashfrog/leap-legos:*@dev' \
+            'drupal/canvas:^1.0' 'drupal/paragraphs:^1.17' 'drupal/linkit:^7.0' \
+            'drupal/link_attributes:^2.1' 'drupal/tagify:^2.0' \
+            'drupal/viewfield:^3.0@beta' 'splashfrog/leap_smartpaths:^2.0' \
             'drupal/core-dev:^11.3' drupal/coder mglaman/phpstan-drupal phpstan/phpstan-deprecation-rules
+          # Composer leaves out the tests and check settings (.gitattributes), so add them back.
+          cp -r ../leap-legos/. web/modules/contrib/leap-legos/
 
       - name: Coding standards
         working-directory: site

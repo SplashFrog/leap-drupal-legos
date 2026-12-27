@@ -1,23 +1,22 @@
-$schema: https://git.drupalcode.org/project/drupal/-/raw/11.x/core/assets/schemas/v1/metadata.schema.json
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Accordion
-description: 'A Bootstrap 5.3 accordion component.'
+description: 'A group of collapsible accordion rows.'
+status: stable
+group: 'Leap Legos'
 props:
   type: object
   properties:
-    id:
-      type: string
-    title:
-      type: [string, "null"]
-    body:
-      type: [string, "null"]
-    items:
-      type: array
-      items:
-        type: object
-        properties:
-          id:
-            type: string
-          title:
-            type: [string, "null"]
-          content:
-            type: [string, "null"]
+    single:
+      type: boolean
+      title: Only one open at a time
+      default: false
+      examples:
+        - false
+slots:
+  items:
+    title: Accordion items
+    description: 'One or more Accordion Item components.'
+libraryOverrides:
+  dependencies:
+    - core/drupal
+    - core/once

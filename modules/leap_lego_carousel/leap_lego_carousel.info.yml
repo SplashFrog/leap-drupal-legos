@@ -1,0 +1,6 @@
+name: 'Splash Frog Legos - Carousel'
+core_version_requirement: ^11.3 || ^12
+type: module
+version: '3.0.0'
+description: 'The shared carousel component itself. Works in Canvas on its own. For Layout Builder, also turn on Image Carousel or Video Carousel.'
+package: 'Splash Frog'

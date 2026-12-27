@@ -2,7 +2,7 @@
 
 /**
  * @file
- * Installation and update functions for the LEAP Lego - Video Carousel module.
+ * Installation and update hooks for the LEAP Lego - Video Carousel module.
  */
 
 declare(strict_types=1);
@@ -10,14 +10,13 @@ declare(strict_types=1);
 /**
  * Implements hook_install().
  *
- * Provides a post-installation messenger alert with the required Drush recipe
- * command to attach the necessary media reference fields and block
- * configuration.
- * Because LEAP Legos use pure configuration recipes rather than config/install
- * directories, this manual prompt is essential for the site builder workflow.
+ * Points new sites to the recipe. Sites upgrading from 2.x already have it.
  */
 function leap_lego_video_carousel_install(): void {
-  // Dynamically determine the path for the recipe command.
+  if (\Drupal::entityTypeManager()->getStorage('block_content_type')->load('video_carousel') !== NULL) {
+    return;
+  }
+
   $module_path = \Drupal::service('extension.list.module')->getPath('leap_lego_video_carousel');
   $command = "drush recipe $module_path/recipes/leap_lego_video_carousel";
 
@@ -25,4 +24,15 @@ function leap_lego_video_carousel_install(): void {
     '@command' => $command,
     '@lightbox' => "drush recipe $module_path/recipes/leap_lego_video_carousel_lightbox",
   ]));
+}
+
+/**
+ * Installs the shared leap_lego_carousel module when upgrading from 2.x.
+ */
+function leap_lego_video_carousel_update_11001(): ?string {
+  if (\Drupal::moduleHandler()->moduleExists('leap_lego_carousel')) {
+    return NULL;
+  }
+  \Drupal::service('module_installer')->install(['leap_lego_carousel']);
+  return 'Enabled leap_lego_carousel for Video Carousel.';
 }

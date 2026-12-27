@@ -1,24 +1,59 @@
-$schema: https://git.drupalcode.org/project/drupal/-/raw/11.x/core/assets/schemas/v1/metadata.schema.json
+$schema: https://git.drupalcode.org/project/drupal/-/raw/HEAD/core/assets/schemas/v1/metadata.schema.json
 name: Card
-description: 'A Bootstrap 5.3 card component.'
-libraryOverrides:
-  css:
-    component:
-      card.css: {}
+description: 'A content card with media slot, heading, rich text body, and optional link.'
+status: stable
+group: 'Leap Legos'
 props:
   type: object
+  required:
+    - title
+    - heading_level
   properties:
     title:
-      type: [string, "null"]
+      type: string
+      title: Title
+      examples:
+        - 'Conquering the Ultimate Dual-PC Linux Workstation'
+    heading_level:
+      type: string
+      title: Heading level
+      enum:
+        - h2
+        - h3
+        - h4
+      meta:enum:
+        h2: 'Heading 2'
+        h3: 'Heading 3'
+        h4: 'Heading 4'
+      default: h3
+      examples:
+        - h3
     body:
-      type: [string, "null"]
-    media:
-      type: [string, "null"]
-      description: 'Rendered media (image/video).'
-    link_url:
-      type: [string, "null"]
-    link_title:
-      type: [string, "null"]
-    link_wrap:
+      type: string
+      title: Body
+      description: 'Optional formatted text inside the card.'
+      contentMediaType: text/html
+      x-formatting-context: block
+      examples:
+        - '<p>Two machines sharing one keyboard, mouse, and pair of monitors.</p>'
+    url:
+      type: string
+      title: Link URL
+      format: uri-reference
+      examples:
+        - '/posts/dual-pc-workstation'
+    link_text:
+      type: string
+      title: Link text
+      examples:
+        - 'Read more'
+    link_whole_card:
       type: boolean
-      description: 'If true, the entire card is clickable.'
+      title: Link whole card
+      default: false
+      examples:
+        - false
+slots:
+  media:
+    title: Media
+    description: 'Optional image or video at the top of the card.'
